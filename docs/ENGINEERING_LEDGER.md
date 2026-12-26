@@ -1,5 +1,15 @@
 # FrostShield engineering ledger
 
+## M001.4 · 2026-12-26 · PENDING REVIEW
+
+**Scope.** Branched feat/m001-4-e2e-ci-hardening from 17dc898cc90c4139bd2802121cdb42c2e3147993. Added playwright.config.ts, tests/e2e/frostshield.spec.ts, .github/workflows/ci.yml and README.md. Updated this ledger, package.json, package-lock.json and eslint.config.mjs. The application, triage rules, schemas and storage key remain unchanged.
+
+**Evidence.** On Windows with Node 24.11.0, Playwright 1.66.1 reused cached Chromium revision 1260. The first run passed 10/12. Both quota tests matched the Next.js route announcer as well as the actual warning. Scoped the locator to the failed save alert, then reran all checks. Lint and strict typecheck exited 0, Vitest passed 34/34, the production build exited 0 and Playwright passed 12/12 in 14.8 seconds.
+
+**Coverage.** Six journeys per project at 1440×900 and 390×844 cover demo framing, inline clear/reset, urgent temperature and breathing symptoms across reload and deletion, checklist persistence, summary printing and one failed write with retry. Checks include document overflow. Printing uses a window.print spy and emulated print CSS. Git ignore checks covered the generated failure screenshot, report and build output.
+
+**Release gates.** The read-only Node 22 workflow runs install, lint, typecheck, Vitest and build on pushes and pull requests to main. Run Playwright locally against a fresh build before release. Workflow YAML parsed locally. Remote main was absent during inspection and remote HEAD pointed to feat/m001-2-data-triage-engine. Establish the intended main branch with owner approval before verifying hosted CI. No branch policy changes, merge or deployment. Hosted CI, runner budget, Vercel preview, real devices, native printing, offline cold start and clinical review remain UNVERIFIED.
+
 ## M001.3 · 2026-12-26 · PENDING REVIEW
 
 **Scope.** Branched feat/m001-3-clinical-ui from d1d9d4e9b7ad2ebd45c2ed4cb4855eacb16f7307. Updated src/app/page.tsx, src/app/globals.css and this ledger. Added components under src/components for layout (Companion), features (Overview, Profile, Log, Checklist, Summary) and shared UI (Alert, Records, care). Added tests/clinical.test.tsx. No changes to dependencies, storage key, schemas or thresholds.

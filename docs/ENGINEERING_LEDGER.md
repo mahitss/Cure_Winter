@@ -1,5 +1,17 @@
 # FrostShield engineering ledger
 
+## M001.3 · 2026-12-26 · PENDING REVIEW
+
+**Scope.** Branched feat/m001-3-clinical-ui from d1d9d4e9b7ad2ebd45c2ed4cb4855eacb16f7307. Updated src/app/page.tsx, src/app/globals.css and this ledger. Added components under src/components for layout (Companion), features (Overview, Profile, Log, Checklist, Summary) and shared UI (Alert, Records, care). Added tests/clinical.test.tsx. No changes to dependencies, storage key, schemas or thresholds.
+
+**Behavior.** The initial render contains the identity and disclaimer. The mount effect loads validated local data, with no automatic write. Alerts refresh on edits, navigation, focus and every 30 seconds. Recent counts and the clinic table cover the last 24 hours. The full log is newest first. Display units follow the profile. The checklist retains its status until changed. Custom items use a custom- ID prefix.
+
+**Privacy.** Reset Demo replaces all data with labeled samples. Clear Data removes the snapshot and saves an anonymous personal record with no logs and unchecked default tasks so reload does not restore samples. Both require confirmation. Save failures retain the in-memory changes and offer retry. Only print on a trusted device. The sheet excludes free-text notes. Large histories may span pages to preserve clinical information.
+
+**Evidence.** ESLint, strict TypeScript, Vitest (34/34 in four files) and production build exited 0. Chromium smoke checks against the local production build showed overview widths of 1440 and 390 CSS pixels and all other views at 390 without horizontal overflow. The demo printed to one PDF page. Confirmed normal copy after clearing, urgent at 100.4°F across reload, deletion to empty, custom checklist addition and toggle, and warning on simulated failed write.
+
+**Limits.** Playwright desktop/mobile E2E is reserved for M001.4. Physical devices, other print engines, full accessibility, offline cold start and clinical validation remain UNVERIFIED. Local storage is shared within a browser profile and is not encrypted by the app. No deployment or merge.
+
 ## M001.2 · 2026-12-26 · PENDING REVIEW
 
 **Scope.** Started from clean main at ca46079ccfa2c74e0ad4575aa504a5dc552e16d5. Configured origin for mahitss/Cure_Winter and created feat/m001-2-data-triage-engine. Updated this ledger and src/lib/{schemas,storage,triage}.ts. Added src/lib/__tests__/{storage,triage}.test.ts. No dependency, API, backend, UI or deployment changes.

@@ -1,0 +1,146 @@
+"use client";
+
+import { useEffect, useState, type ReactNode } from "react";
+import {
+  Activity, ClipboardCheck, FileText, FlaskConical, LayoutDashboard,
+  Plus, Printer, RotateCcw, Trash2,
+} from "lucide-react";
+import type { FrostShieldState } from "../../lib/schemas";
+import { clearAllData, createSeededState, loadState, resetToSeededState, saveState } from "../../lib/storage";
+import { evaluateTriage } from "../../lib/triage";
+import type { Care } from "../ui/care";
+import Overview from "../features/Overview";
+import Log from "../features/Log";
+import Checklist from "../features/Checklist";
+import Summary from "../features/Summary";
+import Alert from "../ui/Alert";
+
+const tabs = [
+  ["Overview", "Overview", LayoutDashboard],
+  ["Symptom & Fever Log", "Log", Activity],
+  ["Winter Safety Checklist", "Checklist", ClipboardCheck],
+  ["Clinic Summary", "Summary", FileText],
+] as const;
+type View = typeof tabs[number][0];
+
+export default function Companion({ brand }: { brand: ReactNode }) {
+  const [state, setState] = useState<FrostShieldState>();
+  const [now, setNow] = useState(0);
+  const [view, setView] = useState<View>("Overview");
+  const [pending, confirm] = useState<"Reset Demo" | "Clear Data" | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [revision, setRevision] = useState(0);
+
+  useEffect(() => {
+    const refresh = () => setNow(Date.now());
+    const frame = requestAnimationFrame(() => {
+      setState(loadState());
+      refresh();
+    });
+    const timer = setInterval(refresh, 30000);
+    window.addEventListener("focus", refresh);
+    return () => {
+      cancelAnimationFrame(frame);
+      clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+    };
+  }, []);
+
+  function go(next: View) {
+    setNow(Date.now());
+    setView(next);
+    confirm(null);
+    window.scrollTo(0, 0);
+  }
+
+  function apply(next: FrostShieldState, persisted: boolean) {
+    setFailed(!persisted);
+    setState(next);
+    setNow(Date.now());
+  }
+
+  const update: Care["update"] = (changes) => {
+    if (!state) return;
+    const next = { ...state, ...changes, updatedAt: new Date().toISOString() };
+    apply(next, saveState(next));
+  };
+
+  function replaceData() {
+    if (pending === "Reset Demo") {
+      const { state, persisted } = resetToSeededState();
+      apply(state, persisted);
+    } else {
+      const fresh = createSeededState();
+      const blank: FrostShieldState = {
+        ...fresh, seeded: false, logs: [],
+        profile: { updatedAt: fresh.updatedAt, tempUnitPreference: "F" },
+        checklist: fresh.checklist.map(item => ({ ...item, checked: false })),
+      };
+      clearAllData();
+      apply(blank, saveState(blank));
+    }
+    setRevision(n => n + 1);
+    go("Overview");
+  }
+
+  const logs = [...(state?.logs ?? [])].sort((a,b) => Date.parse(b.timestamp) - Date.parse(a.timestamp));
+  const recent = logs.filter(entry => {
+    const age = now - Date.parse(entry.timestamp);
+    return age >= 0 && age <= 86400000;
+  });
+  const alert = evaluateTriage(logs, 24, now);
+  const summary = view === "Clinic Summary";
+  const date = new Date(now).toLocaleDateString("en-US", {
+    weekday: "long", month: "long", day: "numeric", year: "numeric",
+  });
+
+  return <>
+    <div className="masthead">
+    <header>
+      <div className="wrap toolbar">
+        {brand}
+        {state?.seeded && <span className="badge"><FlaskConical size={15}/>Demo Data</span>}
+        {state && <div className="actions">
+          <button onClick={() => confirm("Reset Demo")}><RotateCcw/>Reset Demo</button>
+          <button onClick={() => confirm("Clear Data")}><Trash2/>Clear Data</button>
+        </div>}
+      </div>
+      {pending && <div className="wrap confirm" role="alert">
+        <span>{pending === "Reset Demo" ? "Replace all entries and profile details with demo data?" :
+          "Erase all saved details and start a blank personal record?"} This cannot be undone.</span>
+        <button onClick={() => confirm(null)}>Cancel</button>
+        <button className="danger" onClick={replaceData}>Confirm {pending}</button>
+      </div>}
+    </header>
+    <nav aria-label="Care screens"><div className="wrap">
+      {tabs.map(([name, short, Icon]) => <button key={name} aria-label={name}
+        aria-current={view === name ? "page" : undefined} onClick={() => go(name)}>
+        <Icon/><span className="wide">{name}</span><span className="small">{short}</span>
+      </button>)}
+    </div></nav>
+      {failed && <div role="alert" className="warning wrap">
+        <span>Save failed. Changes may be lost on reload and older data may remain.</span>
+        <button onClick={() => update({})}>Retry save</button>
+      </div>}
+    </div>
+    <main className="wrap" key={revision}>
+      {!state ? <p role="status">Loading local records…</p> : <>
+        <div className="heading">
+          <div><h2>{view === "Overview" ? "Today’s Overview" : view}</h2><p>{date}</p></div>
+          {view === "Overview" && <div className="actions">
+            <button className="primary" onClick={() => go("Symptom & Fever Log")}><Plus/>Log Temperature/Symptom</button>
+            <button className="outline" onClick={() => go("Clinic Summary")}><Printer/>Print Clinic Summary</button>
+          </div>}
+          {summary && <button className="primary" onClick={() => window.print()}><Printer/>Print / Save as PDF</button>}
+        </div>
+        {view === "Overview" && <Overview state={state} update={update} alert={alert}
+          logs={logs} recent={recent} openLog={() => go("Symptom & Fever Log")} />}
+        {view === "Symptom & Fever Log" && <>
+          <Alert result={alert}/><Log state={state} update={update} logs={logs}/>
+        </>}
+        {view === "Winter Safety Checklist" && <Checklist state={state} update={update}/>}
+        {summary && <Summary state={state} recent={recent} alert={alert} date={date}/>}
+      </>}
+    </main>
+  </>;
+}

@@ -1,5 +1,19 @@
 # FrostShield engineering ledger
 
+## M001.2 · 2026-12-26 · PENDING REVIEW
+
+**Scope.** Started from clean main at ca46079ccfa2c74e0ad4575aa504a5dc552e16d5. Configured origin for mahitss/Cure_Winter and created feat/m001-2-data-triage-engine. Updated this ledger and src/lib/{schemas,storage,triage}.ts. Added src/lib/__tests__/{storage,triage}.test.ts. No dependency, API, backend, UI or deployment changes.
+
+**Storage contract.** Validate the full version 1 snapshot before reading or writing frostshield_state_v1. Notes trim to at most 500 characters. Anonymous profiles omit the name. The 25–45°C and 77–113°F bounds are data entry guards only. Missing, unreadable or invalid data returns an anonymous seeded demo without writing. Save and clear report boolean success. Reset returns the new state and a persisted flag. Clearing removes only this key.
+
+**Privacy and integration.** Browser storage is unencrypted and shared within a browser profile and origin. In M001.3 clearly label seeded data, prevent mixing it with real entries, avoid automatic writes after fallback, report persistence failures and confirm destructive actions. Do not display the demo watch result as a patient's own alert. No real patient information was used.
+
+**Rules.** Evaluate validated logs from the inclusive last 24 hours by default, excluding future entries. Compare original units before display rounding. Urgent takes precedence at 100.4°F or 38°C and above, or for shortness of breath, confusion or bleeding. Watch starts at 99.5°F or 37.5°C below urgent, or at two distinct eligible tags across the window (chills, cough, mouth sores, cold sensitivity, nausea, pain). Repeated tags count once. Normal means no rule fired. Missing entries have a separate headline. All levels carry the disclaimer.
+
+**Safety review.** The [CDC chemotherapy fever guidance](https://www.cdc.gov/cancer-preventing-infections/patients/fever.html) and [MedlinePlus emergency signs](https://medlineplus.gov/ency/article/001927.htm) informed urgency wording. The owner's watch range, symptom aggregation, any-bleeding rule and time window are product rules. Clinical validity is UNVERIFIED. Obtain oncology review before patient use.
+
+**Verification.** Baseline smoke test passed before edits. Lint, strict typecheck, Vitest (31 tests across 3 files) and production build exited 0. Tests cover thresholds, time bounds, distinct symptoms, priority, invalid snapshots, quota errors, SSR, scoped deletion and reset. Storage tests use browser doubles. Real browser persistence and offline reopening are UNVERIFIED. Keep main unchanged pending review.
+
 ## M001.1 · 2026-12-26 · PENDING REVIEW
 
 **Scope.** Initialize the root workspace, landing shell, component boundaries, library stubs and verification harness. The workspace began empty without a Git repository. A preliminary discovery draft was withdrawn when the owner supplied the FrostShield brief. No user files were replaced.

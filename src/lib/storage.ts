@@ -1,2 +1,72 @@
-// Reserved for validated browser storage in M001.2.
-export {};
+import { FrostShieldStateSchema, type FrostShieldState } from "./schemas";
+
+export const STORAGE_KEY = "frostshield_state_v1";
+
+export function createSeededState(): FrostShieldState {
+  const now = Date.now();
+  const hoursAgo = (hours: number) => new Date(now - hours * 3_600_000).toISOString();
+  const updatedAt = hoursAgo(0);
+  const entry = { unit: "F", cycleDay: 8 } as const;
+
+  return FrostShieldStateSchema.parse({
+    schemaVersion: 1,
+    seeded: true,
+    updatedAt,
+    profile: { cycleDay: 8, tempUnitPreference: "F", updatedAt },
+    logs: [
+      { ...entry, id: "demo-3", timestamp: hoursAgo(1), temperature: 99.7,
+        symptoms: ["fatigue"], notes: "Resting after the trip home." },
+      { ...entry, id: "demo-2", timestamp: hoursAgo(4), temperature: 98.9,
+        symptoms: ["cold_sensitivity"], notes: "Wore gloves outside." },
+      { ...entry, id: "demo-1", timestamp: hoursAgo(8), temperature: 98.4, symptoms: [] },
+    ],
+    checklist: [
+      ["hygiene", "Refill the hand soap", true],
+      ["air_quality", "Check the air filter", false],
+      ["visitors", "Confirm visitor plans", false],
+      ["cold_protection", "Pack gloves and a scarf", true],
+      ["emergency_prep", "Keep the oncology team's number handy", false],
+    ].map(([category, label, checked]) => ({
+      id: `demo-${category}`, category, label, checked, updatedAt,
+    })),
+  });
+}
+
+// Never overwrite unreadable records on load. The UI must label seeded data as demo.
+export function loadState(): FrostShieldState {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (raw !== null) {
+      const result = FrostShieldStateSchema.safeParse(JSON.parse(raw));
+      if (result.success) return result.data;
+    }
+  } catch {
+    // No browser, denied access or malformed JSON. Do not log private input.
+  }
+  return createSeededState();
+}
+
+export function saveState(state: FrostShieldState): boolean {
+  try {
+    const result = FrostShieldStateSchema.safeParse(state);
+    if (!result.success) return false;
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(result.data));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function resetToSeededState() {
+  const state = createSeededState();
+  return { state, persisted: saveState(state) };
+}
+
+export function clearAllData(): boolean {
+  try {
+    window.localStorage.removeItem(STORAGE_KEY);
+    return true;
+  } catch {
+    return false;
+  }
+}

@@ -1,5 +1,17 @@
 # FrostShield engineering ledger
 
+## M001.5 · 2026-12-26 · PENDING REVIEW
+
+**Release commit.** Fast-forwarded local main from ca46079 to [d446d78cca0ee070f582c7d047621d0857511188](https://github.com/mahitss/Cure_Winter/commit/d446d78cca0ee070f582c7d047621d0857511188), pushed origin/main and changed GitHub's default branch to main. Verified remote HEAD and preserved all feature branches. This follow-up commit changes only the ledger.
+
+**Hosted CI.** [FrostShield CI run 51978472618](https://github.com/mahitss/Cure_Winter/actions/runs/51978472618) completed with conclusion success for the release commit. The quality job passed checkout, Node setup, npm ci, lint, strict TypeScript, Vitest and production build.
+
+**Production.** Deployed a clean git archive of that main commit with Vercel CLI 69.10.0 on the Hobby plan. [Public application](https://frostshield-delta.vercel.app/) · [Deployment details](https://vercel.com/mahitsaxena44-6372s-projects/frostshield/F3oFwjjvQPUtLhsN3ESzPbxzNrcY). Target production, state READY. No paid upgrades, secrets or app environment variables. This CLI deployment does not establish automatic deployment on future pushes.
+
+**Live smoke verification.** Anonymous HTTP GET returned 200. An initial check lost the curly apostrophe in the Overview selector through PowerShell encoding. Reran with UTF-8. Fresh Chromium contexts at 1440×900 and 390×844 each returned 200, showed FrostShield, Demo Data and the non-diagnostic disclaimer, and reached all four views. No overview overflow, console errors, uncaught runtime errors or HTTP responses at 400 or above were observed. No real patient data was used.
+
+**Freeze checks.** Before January 4, rerun the release suite after any code change, check native printing and a physical phone, and review the public demo with the owner. Clinical validation, offline cold start, other browser engines and real-device printing remain UNVERIFIED. Preserve this deployment for rollback of later changes. A deployment rollback cannot restore browser data. Devpost submission remains separate.
+
 ## M001.4 · 2026-12-26 · PENDING REVIEW
 
 **Scope.** Branched feat/m001-4-e2e-ci-hardening from 17dc898cc90c4139bd2802121cdb42c2e3147993. Added playwright.config.ts, tests/e2e/frostshield.spec.ts, .github/workflows/ci.yml and README.md. Updated this ledger, package.json, package-lock.json and eslint.config.mjs. The application, triage rules, schemas and storage key remain unchanged.

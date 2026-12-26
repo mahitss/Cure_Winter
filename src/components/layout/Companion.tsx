@@ -1,12 +1,15 @@
 "use client";
 
-import { useEffect, useEffectEvent, useState, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
 import {
   Activity, ClipboardCheck, FileText, FlaskConical, LayoutDashboard,
   Plus, Printer, RotateCcw, Trash2,
 } from "lucide-react";
-import type { FrostShieldState } from "../../lib/schemas";
-import { clearAllData, createSeededState, loadState, readStoredState, resetToSeededState, rollChecklist, saveState } from "../../lib/storage";
+import { FrostShieldStateSchema, type FrostShieldState } from "../../lib/schemas";
+import {
+  createSeededState, loadState, parseStoredState, readStoredState, resetToSeededState,
+  rollChecklist, saveState, STORAGE_KEY,
+} from "../../lib/storage";
 import { evaluateTriage } from "../../lib/triage";
 import type { Care } from "../ui/care";
 import Overview from "../features/Overview";
@@ -31,6 +34,10 @@ export default function Companion({ brand }: { brand: ReactNode }) {
   const [failed, setFailed] = useState(false);
   const [revision, setRevision] = useState(0);
   const [guideDismissed, dismissGuide] = useState(false);
+  const [synced, setSynced] = useState(false);
+  const [conflict, setConflict] = useState(false);
+  const [conflictError, setConflictError] = useState("");
+  const baseline = useRef<FrostShieldState | undefined>(undefined);
 
   const refreshDay = useEffectEvent(() => {
     const record = state ?? loadState();
@@ -40,14 +47,57 @@ export default function Companion({ brand }: { brand: ReactNode }) {
       // A background tab must not overwrite newer edits or a corrupt snapshot at midnight.
       const stored = state ? readStoredState() : record;
       const next = stored && !failed ? rollChecklist(stored, now) : current;
-      if (stored && !failed && next !== stored) setFailed(!saveState(next));
+      if (stored && !failed) {
+        const saved = next === stored || saveState(next);
+        baseline.current = saved ? FrostShieldStateSchema.parse(next) : stored;
+        setFailed(!saved);
+      }
       setState(next);
     }
     setNow(now.getTime());
   });
 
+  function acceptUpdate(incoming: FrostShieldState) {
+    baseline.current = incoming;
+    setState(rollChecklist(incoming, new Date()));
+    setNow(Date.now());
+    setSynced(true);
+    setFailed(false);
+    setConflict(false);
+    setConflictError("");
+    confirm(null);
+  }
+
+  const syncStorage = useEffectEvent((event: StorageEvent) => {
+    if (event.key !== STORAGE_KEY || !event.newValue) return;
+    try {
+      // A newer write may already have superseded this queued event.
+      if (event.storageArea !== window.localStorage ||
+          window.localStorage.getItem(STORAGE_KEY) !== event.newValue) return;
+    } catch {
+      return;
+    }
+    const incoming = parseStoredState(event.newValue);
+    if (!incoming) return;
+    if (failed) {
+      setConflictError("");
+      setConflict(true);
+      confirm(null);
+      return;
+    }
+    acceptUpdate(incoming);
+  });
+
+  useEffect(() => {
+    if (!synced) return;
+    const timeout = setTimeout(() => setSynced(false), 5000);
+    return () => clearTimeout(timeout);
+  }, [synced]);
+
   useEffect(() => {
     const refresh = () => refreshDay();
+    const sync = (event: StorageEvent) => syncStorage(event);
+    window.addEventListener("storage", sync);
     const frame = requestAnimationFrame(refresh);
     const timer = setInterval(refresh, 30000);
     let midnight: ReturnType<typeof setTimeout>;
@@ -66,6 +116,7 @@ export default function Companion({ brand }: { brand: ReactNode }) {
       clearInterval(timer);
       clearTimeout(midnight);
       window.removeEventListener("focus", refresh);
+      window.removeEventListener("storage", sync);
     };
   }, []);
 
@@ -77,6 +128,10 @@ export default function Companion({ brand }: { brand: ReactNode }) {
   }
 
   function apply(next: FrostShieldState, persisted: boolean) {
+    if (persisted) baseline.current = FrostShieldStateSchema.parse(next);
+    setConflict(false);
+    setConflictError("");
+    setSynced(false);
     setFailed(!persisted);
     setState(next);
     setNow(Date.now());
@@ -85,6 +140,16 @@ export default function Companion({ brand }: { brand: ReactNode }) {
   const update: Care["update"] = (changes) => {
     if (!state) return;
     const next = { ...state, ...changes, updatedAt: new Date().toISOString() };
+    const stored = readStoredState();
+    if (conflict || (stored && JSON.stringify(stored) !== JSON.stringify(baseline.current))) {
+      // Preserve both versions if an edit races a storage event or a failed save.
+      setState(next);
+      setNow(Date.now());
+      setFailed(true);
+      setConflict(true);
+      setSynced(false);
+      return;
+    }
     apply(next, saveState(next));
   };
 
@@ -108,7 +173,7 @@ export default function Companion({ brand }: { brand: ReactNode }) {
         profile: { updatedAt: fresh.updatedAt, tempUnitPreference: "F" },
         checklist: fresh.checklist.map(item => ({ ...item, checked: false })),
       };
-      clearAllData();
+      // Replace in one write so a failed save cannot erase the previous snapshot.
       apply(blank, saveState(blank));
     }
     setRevision(n => n + 1);
@@ -163,7 +228,20 @@ export default function Companion({ brand }: { brand: ReactNode }) {
         <Icon/><span className="wide">{name}</span><span className="small">{short}</span>
       </button>)}
     </div></nav>
-      {failed && <div role="alert" className="warning wrap">
+      {synced && <p className="syncNotice wrap" role="status">Synced update from another tab</p>}
+      {conflict ? <div role="alert" className="warning wrap">
+        <span>Another tab saved changes. This tab has unsaved edits. Choose which record to keep.</span>
+        <button onClick={() => {
+          const saved = readStoredState();
+          if (saved) acceptUpdate(saved);
+          else setConflictError("The saved record is no longer available.");
+        }}>Use saved record</button>
+        <button onClick={() => {
+          if (state && saveState(state)) apply(state, true);
+          else setConflictError("Could not save. Check available browser storage and try again.");
+        }}>Replace with this tab</button>
+        {conflictError && <span>{conflictError}</span>}
+      </div> : failed && <div role="alert" className="warning wrap">
         <span>Save failed. Changes may be lost on reload and older data may remain.</span>
         <button onClick={() => update({})}>Retry save</button>
       </div>}

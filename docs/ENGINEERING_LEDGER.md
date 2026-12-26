@@ -1,5 +1,17 @@
 # FrostShield engineering ledger
 
+## M001.9 · 2026-12-26 · PENDING REVIEW
+
+**Scope.** Branched feat/m001-9-hardening-sync from clean 129cd2e621ffb824fd0bce72b01b98e3a5dd6d5f. Updated Companion, OfflineStatus, storage parsing, the service worker, layout metadata and CSS. Added tests/storage-sync.test.ts and tests/e2e/sync.spec.ts. Dependencies, schemas, triage and the v1 storage key are unchanged.
+
+**Sync.** Accept validated localStorage events for frostshield_state_v1 only. Ignore malformed, removed and superseded payloads. Update the active view without echoing a write. Compare the last accepted snapshot before ordinary edits. After a failed save or detected conflict, let the caregiver choose the saved record or explicitly replace it. Clear Data now writes the blank record in one operation. This remains whole-record synchronization. Exactly simultaneous writes are not transactional, and unsent form drafts are not synchronized.
+
+**Offline update.** Cache frostshield-shell-v2 replaces older numbered FrostShield caches at activation. The footer offers Update ready — Refresh for waiting installs. Only the accepting tab initiates a reload on controller change. Other tabs can refresh separately. The first install does not force a reload.
+
+**Verification.** Local lint, typecheck, Vitest (74/74), build and Playwright (50/50 in 1.5 minutes) exited 0. Two isolated Chromium viewport projects covered bidirectional sync, corrupt and unrelated events, failed-save conflict resolution, 390px overflow, social metadata and a real waiting worker installed with an alternate script URL. Activation removed a v1 test cache, retained an unrelated cache and supported offline reload. A separate full Chromium restart with the server stopped returned HTTP 200 from the worker and showed a saved question. The only Playwright warning concerned terminal color variables.
+
+**Release checks.** Open Graph and Twitter summary cards reference https://frostshield-delta.vercel.app/icon-512.png. The local build served the PNG with HTTP 200. The earlier production release returned HTTP 404 at that path on December 26. Verify the live image and platform previews after redeployment. No merge or deployment. Hosted CI for this branch, actual production worker upgrades, physical-device behavior and clinical validation remain UNVERIFIED.
+
 ## M001.8 · 2026-12-26 · PENDING REVIEW
 
 **Scope.** Branched feat/m001-8-rollover-filters-guide from 470d67d6b4c948827bf5b6791e11dadf28fa375d. Added QuickStart, LogHistory and logFilters. Updated the checklist, overview, log, companion shell, CSS, schemas, storage, README and ledger. No dependency, triage or storage key change.

@@ -216,6 +216,8 @@ input[type=checkbox] { width:18px; height:18px; flex:none; accent-color:var(--te
   aside { align-items:start }
 }
 .offlineStatus { text-align:center; color:var(--teal); margin-bottom:6px }
+.offlineStatus button { margin:0 auto 12px; color:var(--teal); background:var(--color-ice) }
+.syncNotice { padding:6px 12px; background:var(--color-ice); color:#075d68; font-size:14px; text-align:center }
 .visit, .clinicQuestions li div, .clinicQuestions form { display:flex; align-items:center; gap:10px }
 .visit { margin-top:16px; padding:12px 18px; flex-wrap:wrap }
 .visit svg, .visit time { color:var(--teal) }

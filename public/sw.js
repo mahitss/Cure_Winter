@@ -1,5 +1,7 @@
 // Public, same-origin application files only. User records stay in localStorage.
-const CACHE = "frostshield-shell-v1";
+const CACHE_PREFIX = "frostshield-shell-v";
+const VERSION = 2;
+const CACHE = CACHE_PREFIX + VERSION;
 const icons = ["/manifest.webmanifest", "/icon.svg", "/icon-192.png", "/icon-512.png"];
 
 function isChunk(url) {
@@ -37,10 +39,20 @@ self.addEventListener("install", event => {
   })());
 });
 
+// Keep the current worker in control until the user accepts the update.
+self.addEventListener("message", event => {
+  if (event.data?.type === "FROSTSHIELD_ACTIVATE") {
+    event.waitUntil(self.skipWaiting());
+  }
+});
+
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
     for (const key of await caches.keys()) {
-      if (key.startsWith("frostshield-shell-") && key !== CACHE) await caches.delete(key);
+      if (key.startsWith(CACHE_PREFIX)) {
+        const version = key.slice(CACHE_PREFIX.length);
+        if (/^\d+$/.test(version) && Number(version) < VERSION) await caches.delete(key);
+      }
     }
     await self.clients.claim();
   })());

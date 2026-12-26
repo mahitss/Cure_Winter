@@ -78,18 +78,23 @@ export function createSeededState(): FrostShieldState {
   });
 }
 
+export function parseStoredState(raw: string | null): FrostShieldState | undefined {
+  if (raw === null) return undefined;
+  try {
+    const result = FrostShieldStateSchema.safeParse(JSON.parse(raw));
+    return result.success ? result.data : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 // Never overwrite unreadable records on load. The UI must label seeded data as demo.
 export function readStoredState(): FrostShieldState | undefined {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (raw !== null) {
-      const result = FrostShieldStateSchema.safeParse(JSON.parse(raw));
-      if (result.success) return result.data;
-    }
+    return parseStoredState(window.localStorage.getItem(STORAGE_KEY));
   } catch {
-    // No browser, denied access or malformed JSON. Do not log private input.
+    return undefined;
   }
-  return undefined;
 }
 
 export function loadState(): FrostShieldState {

@@ -5,7 +5,7 @@ import { label } from "./care";
 export default function Alert({ result }: { result: TriageResult }) {
   const { level, reasons, headline, actionGuidance } = result;
   const Icon = { watch: Eye, urgent: CircleAlert, normal: Activity }[level];
-  return <section className={"alert " + level} aria-live="polite">
+  return <section className={"alert " + level} aria-live={level === "urgent" ? "assertive" : "polite"} aria-atomic="true">
     <div className="alertTitle">
       <span><Icon size={18}/>{label(level)}</span>
       <strong>{level === "normal"

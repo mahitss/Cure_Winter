@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
+const tab = (page: Page, name: string) => page.getByRole("tab", { name, exact: true });
 const empty = "No entries yet. Log a temperature or symptom to begin.";
 
 async function fits(page: Page) {
@@ -41,7 +42,7 @@ test("clear and reset use inline confirmation", async ({ page }) => {
   await button(page, "Cancel").click();
   await expect(page.getByText("Demo Data")).toBeVisible();
   await clearDemo(page);
-  await button(page, "Symptom & Fever Log").click();
+  await tab(page, "Symptom & Fever Log").click();
   await expect(page.getByText(empty)).toBeVisible();
   await button(page, "Reset Demo").click();
   await button(page, "Confirm Reset Demo").click();
@@ -66,19 +67,19 @@ test("urgent alert persists across reload and clears after deletion", async ({ p
   await urgent();
   await page.reload();
   await urgent();
-  await button(page, "Symptom & Fever Log").click();
+  await tab(page, "Symptom & Fever Log").click();
   await page.getByRole("button", { name: /^Delete entry/ }).click();
   await button(page, "Delete").click();
   await expect(page.getByText(empty)).toBeVisible();
   await page.reload();
   await expect(page.getByText("Normal", { exact: true })).toBeVisible();
-  await button(page, "Symptom & Fever Log").click();
+  await tab(page, "Symptom & Fever Log").click();
   await expect(page.getByText(empty)).toBeVisible();
 });
 
 test("custom checklist item persists, toggles and can be removed", async ({ page }) => {
   const task = "Pack spare mittens";
-  const checklist = button(page, "Winter Safety Checklist");
+  const checklist = tab(page, "Winter Safety Checklist");
   await checklist.click();
   await page.getByLabel("Category").selectOption("cold_protection");
   await page.getByRole("textbox", { name: "Item" }).fill(task);
@@ -101,7 +102,7 @@ test("custom checklist item persists, toggles and can be removed", async ({ page
 });
 
 test("clinic summary fits the viewport and hides controls in print", async ({ page }) => {
-  await button(page, "Clinic Summary").click();
+  await tab(page, "Clinic Summary").click();
   const sheet = page.getByRole("article");
   await expect(sheet.getByText("Care Profile")).toBeVisible();
   await expect(sheet.getByText("Cycle day: 8")).toBeVisible();
@@ -123,7 +124,7 @@ test("clinic summary fits the viewport and hides controls in print", async ({ pa
 });
 
 test("failed local write warns and retry persists the change", async ({ page }) => {
-  await button(page, "Winter Safety Checklist").click();
+  await tab(page, "Winter Safety Checklist").click();
   const box = page.getByRole("checkbox", { name: "Check the air filter" });
   await expect(box).not.toBeChecked();
   await page.evaluate(() => {
@@ -145,6 +146,6 @@ test("failed local write warns and retry persists the change", async ({ page }) 
   await expect(warning).toBeHidden();
   await page.reload();
   await expect(page.getByText("Demo Data")).toBeVisible();
-  await button(page, "Winter Safety Checklist").click();
+  await tab(page, "Winter Safety Checklist").click();
   await expect(box).toBeChecked();
 });

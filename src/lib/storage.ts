@@ -2,6 +2,31 @@ import { FrostShieldStateSchema, type FrostShieldState } from "./schemas";
 
 export const STORAGE_KEY = "frostshield_state_v1";
 
+export const BACKUP_LIMIT = 1_000_000;
+
+export function exportBackup(state: FrostShieldState) {
+  const clean = FrostShieldStateSchema.parse(state);
+  return new Blob([JSON.stringify(clean)], { type: "application/json" });
+}
+
+export async function importBackup(file: Blob): Promise<FrostShieldState> {
+  if (file.size > BACKUP_LIMIT) throw new Error("Backup exceeds the 1 MB limit.");
+  let data: unknown;
+  try {
+    data = JSON.parse(await file.text(), (key, value: unknown) => {
+      if (["__proto__", "prototype", "constructor"].includes(key)) {
+        throw new Error("Unsupported property");
+      }
+      return value;
+    });
+  } catch {
+    throw new Error("Cannot read this backup. Choose a valid JSON file.");
+  }
+  const parsed = FrostShieldStateSchema.safeParse(data);
+  if (!parsed.success) throw new Error("Invalid FrostShield backup. Expected a version 1 record.");
+  return parsed.data;
+}
+
 export function createSeededState(): FrostShieldState {
   const now = Date.now();
   const hoursAgo = (hours: number) => new Date(now - hours * 3_600_000).toISOString();

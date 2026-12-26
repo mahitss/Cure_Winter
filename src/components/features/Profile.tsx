@@ -1,9 +1,13 @@
 import { useState } from "react";
 import { Pencil } from "lucide-react";
-import { CareProfileSchema } from "../../lib/schemas";
+import { CareProfileSchema, type CareProfile } from "../../lib/schemas";
+import { createSeededState } from "../../lib/storage";
 import type { Care } from "../ui/care";
 
-export default function Profile({ state: { profile, seeded }, update }: Care) {
+export default function Profile({ state: { profile, seeded }, update, restore }: Care & {
+  restore: (record: Care["state"]) => boolean;
+}) {
+  const [personal, setPersonal] = useState<CareProfile>();
   const [editing, edit] = useState(false);
   const [error, setError] = useState("");
   if (!editing) return <>
@@ -15,6 +19,21 @@ export default function Profile({ state: { profile, seeded }, update }: Care) {
       <dt>Temperature unit</dt><dd>°{profile.tempUnitPreference}</dd>
     </dl>
   </>;
+  if (personal) return <div className="pad">
+    <p>Start a personal profile? This replaces the demo entries and resets the checklist.</p>
+    {error && <p role="alert">{error}</p>}
+    <div className="actions">
+      <button onClick={() => { setPersonal(undefined); edit(false); setError(""); }}>Cancel</button>
+      <button className="primary" onClick={() => {
+        const fresh = createSeededState();
+        const saved = restore({
+          ...fresh, profile: personal, seeded: false, logs: [],
+          checklist: fresh.checklist.map(item => ({ ...item, checked: false })),
+        });
+        if (!saved) setError("Could not save profile. The previous record is unchanged.");
+      }}>Start personal record</button>
+    </div>
+  </div>;
   return <form className="pad" onSubmit={event => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
@@ -26,10 +45,18 @@ export default function Profile({ state: { profile, seeded }, update }: Care) {
       updatedAt: new Date().toISOString(),
     });
     if (!parsed.success) return setError("Use a positive whole number for cycle day.");
+    const phone = parsed.data.oncologyTeamPhone;
+    if (phone && !/^\+?\d+$/.test(phone.replace(/[\s().-]/g, ""))) {
+      return setError("Enter a phone number with digits and an optional leading +.");
+    }
+    if (seeded && (parsed.data.patientFirstName || phone)) {
+      setError("");
+      return setPersonal(parsed.data);
+    }
     update({ profile: parsed.data });
     edit(false);
   }}>
-    {seeded && <p>Demo only. Use Clear Data before entering personal details.</p>}
+    {seeded && <p>Adding a name or phone number starts a personal record after confirmation.</p>}
     <label>First name<input name="name" defaultValue={profile.patientFirstName} maxLength={60}/></label>
     <label>Cycle day<input name="day" type="number" step="any" defaultValue={profile.cycleDay}/></label>
     <label>Oncology team phone<input name="phone" type="tel" defaultValue={profile.oncologyTeamPhone} maxLength={40}/></label>

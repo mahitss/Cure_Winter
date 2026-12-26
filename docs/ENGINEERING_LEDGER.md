@@ -1,5 +1,17 @@
 # FrostShield engineering ledger
 
+## M001.6 · 2026-12-26 · PENDING REVIEW
+
+**Scope.** Branched feat/m001-6-product-polish from clean main at 5df6305210d5c681bc5f3e946396580c6a642a14. Added the TemperatureChart, Handoff and Backup components, integrated Overview, Profile and Summary, updated Companion navigation, Alert live regions, print and focus styles, storage helpers, README and this ledger. No package, schema, triage or storage key changes.
+
+**Decisions.** The SVG charts the same rolling 24 hours as the summary, ordered by timestamp. It displays normalized temperatures with dashed reference lines. Alerts still use original values. The handoff note includes the latest timestamped temperature even if older than the symptom window. It omits names, phone numbers and notes. Copying requires a user action and falls back to selectable text. Telephone links accept only normalized digits with an optional leading plus.
+
+**Data integrity.** Validate exports with the existing schema. Reject imports over 1,000,000 bytes before reading. Reject malformed JSON, prototype-related keys, extra fields and incompatible schemas. Require confirmation and save successfully before updating the displayed record. Personal backups retain seeded=false. Sample backups retain their demo label so sample symptoms cannot silently become personal observations. Starting a personal profile from the demo asks before removing samples and resetting tasks. Local files and clipboard contents are unencrypted. Larger exports cannot be restored under this import limit.
+
+**Verification.** Lint, strict TypeScript, Vitest (42/42), build and Playwright (22/22 in 31.6s) exited 0. tests/polish.test.tsx covers mixed units, sparse readings, note contents, strict import, injected keys and the byte limit. tests/e2e/polish.spec.ts checks clipboard success and denial, personal profile transition, call link, backup download, failed writes, reload, focus rings and layout. Updated tests/e2e/frostshield.spec.ts for tab semantics. Chromium at 1440 and 390 CSS pixels showed no horizontal overflow in tested flows. Inspected SVG screenshots. Sample summary produced one A4 page in both contexts. Playwright emitted a terminal color environment warning only.
+
+**Review boundary.** No merge or production deployment. Real assistive technology, native dialer behavior, physical printers, other browser engines and clinical validation remain UNVERIFIED.
+
 ## M001.5 · 2026-12-26 · PENDING REVIEW
 
 **Release commit.** Fast-forwarded local main from ca46079 to [d446d78cca0ee070f582c7d047621d0857511188](https://github.com/mahitss/Cure_Winter/commit/d446d78cca0ee070f582c7d047621d0857511188), pushed origin/main and changed GitHub's default branch to main. Verified remote HEAD and preserved all feature branches. This follow-up commit changes only the ledger.

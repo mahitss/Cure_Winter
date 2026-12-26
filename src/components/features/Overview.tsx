@@ -5,8 +5,12 @@ import Alert from "../ui/Alert";
 import Records from "../ui/Records";
 import { reading, type Care } from "../ui/care";
 import Profile from "./Profile";
+import Backup from "./Backup";
+import TemperatureChart from "../ui/TemperatureChart";
+import Handoff from "../ui/Handoff";
 
-export default function Overview({ state, update, logs, recent, alert, openLog }: Care & {
+export default function Overview({ state, update, logs, recent, alert, openLog, restore }: Care & {
+  restore: (record: Care["state"]) => boolean;
   logs: LogEntry[]; recent: LogEntry[]; alert: TriageResult; openLog: () => void;
 }) {
   const { profile, checklist } = state;
@@ -22,6 +26,7 @@ export default function Overview({ state, update, logs, recent, alert, openLog }
 
   return <>
     <Alert result={alert}/>
+    <Handoff state={state} recent={recent} alert={alert}/>
     <section className="metrics" aria-label="Quick statistics">
       {stats.map(([Icon, title, value, detail]) => <div className="panel metric" key={title}>
         <span className="tile"><Icon size={22}/></span>
@@ -29,6 +34,8 @@ export default function Overview({ state, update, logs, recent, alert, openLog }
       </div>)}
     </section>
     <div className="columns">
+      <div className="trendColumn">
+      <div className="panel"><TemperatureChart logs={recent} unit={profile.tempUnitPreference}/></div>
       <section className="panel">
         <div className="panelHead">
           <h3><NotebookText/>Recent Entries</h3>
@@ -36,9 +43,11 @@ export default function Overview({ state, update, logs, recent, alert, openLog }
         </div>
         <Records logs={logs.slice(0, 4)} unit={profile.tempUnitPreference}/>
       </section>
+      </div>
       <section className="panel">
         <div className="panelHead"><h3><UserRound/>Care Profile</h3></div>
-        <Profile state={state} update={update}/>
+        <Profile key={profile.updatedAt} state={state} update={update} restore={restore}/>
+        <Backup state={state} restore={restore}/>
       </section>
     </div>
   </>;

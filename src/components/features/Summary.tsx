@@ -2,6 +2,8 @@ import type { FrostShieldState, LogEntry } from "../../lib/schemas";
 import type { TriageResult } from "../../lib/triage";
 import Alert from "../ui/Alert";
 import Records from "../ui/Records";
+import TemperatureChart from "../ui/TemperatureChart";
+import Handoff from "../ui/Handoff";
 
 export default function Summary({ state, recent, alert, date }: {
   state: FrostShieldState; recent: LogEntry[]; alert: TriageResult; date: string;
@@ -19,6 +21,8 @@ export default function Summary({ state, recent, alert, date }: {
     </div>
     <h3>Alerts · Last 24 hours</h3>
     <Alert result={alert}/>
+    <Handoff state={state} recent={recent} alert={alert}/>
+    <TemperatureChart logs={recent} unit={profile.tempUnitPreference}/>
     <h3>Temperatures &amp; symptoms · Last 24 hours</h3>
     {recent.length ? <Records logs={recent} unit={profile.tempUnitPreference}/> : <p>No entries in the last 24 hours.</p>}
     <h3>Incomplete winter safety items</h3>

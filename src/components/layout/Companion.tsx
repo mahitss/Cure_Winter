@@ -65,6 +65,13 @@ export default function Companion({ brand }: { brand: ReactNode }) {
     apply(next, saveState(next));
   };
 
+  function restore(record: FrostShieldState) {
+    if (!saveState(record)) return false;
+    apply(record, true);
+    confirm(null);
+    return true;
+  }
+
   function replaceData() {
     if (pending === "Reset Demo") {
       const { state, persisted } = resetToSeededState();
@@ -112,9 +119,22 @@ export default function Companion({ brand }: { brand: ReactNode }) {
         <button className="danger" onClick={replaceData}>Confirm {pending}</button>
       </div>}
     </header>
-    <nav aria-label="Care screens"><div className="wrap">
-      {tabs.map(([name, short, Icon]) => <button key={name} aria-label={name}
-        aria-current={view === name ? "page" : undefined} onClick={() => go(name)}>
+    <nav aria-label="Care screens"><div className="wrap" role="tablist" aria-label="Care screens">
+      {tabs.map(([name, short, Icon], index) => <button key={name} aria-label={name}
+        id={"tab-" + index} role="tab" aria-selected={view === name} aria-controls={"panel-" + index}
+        tabIndex={view === name ? 0 : -1} onClick={() => go(name)}
+        onKeyDown={event => {
+          const targets: Record<string, number> = {
+            ArrowRight: (index + 1) % tabs.length,
+            ArrowLeft: (index + tabs.length - 1) % tabs.length,
+            Home: 0, End: tabs.length - 1,
+          };
+          const target = targets[event.key];
+          if (typeof target !== "number") return;
+          event.preventDefault();
+          go(tabs[target][0]);
+          document.getElementById("tab-" + target)?.focus();
+        }}>
         <Icon/><span className="wide">{name}</span><span className="small">{short}</span>
       </button>)}
     </div></nav>
@@ -124,6 +144,9 @@ export default function Companion({ brand }: { brand: ReactNode }) {
       </div>}
     </div>
     <main className="wrap" key={revision}>
+      {tabs.map(([name], index) => <div key={name} role="tabpanel" id={"panel-" + index}
+        aria-labelledby={"tab-" + index} hidden={view !== name} tabIndex={0}>
+      {view === name && <>
       {!state ? <p role="status">Loading local records…</p> : <>
         <div className="heading">
           <div><h2>{view === "Overview" ? "Today’s Overview" : view}</h2><p>{date}</p></div>
@@ -133,7 +156,7 @@ export default function Companion({ brand }: { brand: ReactNode }) {
           </div>}
           {summary && <button className="primary" onClick={() => window.print()}><Printer/>Print / Save as PDF</button>}
         </div>
-        {view === "Overview" && <Overview state={state} update={update} alert={alert}
+        {view === "Overview" && <Overview state={state} update={update} alert={alert} restore={restore}
           logs={logs} recent={recent} openLog={() => go("Symptom & Fever Log")} />}
         {view === "Symptom & Fever Log" && <>
           <Alert result={alert}/><Log state={state} update={update} logs={logs}/>
@@ -141,6 +164,8 @@ export default function Companion({ brand }: { brand: ReactNode }) {
         {view === "Winter Safety Checklist" && <Checklist state={state} update={update}/>}
         {summary && <Summary state={state} recent={recent} alert={alert} date={date}/>}
       </>}
+      </>}
+      </div>)}
     </main>
   </>;
 }

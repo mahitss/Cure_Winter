@@ -15,6 +15,17 @@ FrostShield helps caregivers record symptoms and temperatures during winter, kee
 
 **Clear Data** removes the current record and saves a blank personal profile with unchecked default tasks. **Reset Demo** replaces the record with fresh samples. Both require confirmation. Use fictional information for evaluation.
 
+## Caregiver handoff and backups
+
+M001.6 · **PENDING REVIEW**
+
+- **Temperature Trend** on Overview and Clinic Summary plots readings from the last 24 hours in the profile unit. Dashed lines identify Watch at 99.5°F / 37.5°C and Urgent at 100.4°F / 38.0°C. Display values round to one decimal. The original readings determine alerts.
+- **Copy Note for Oncology Team** copies cycle day, current status, latest recorded temperature with timestamp, symptoms reported over 24 hours and a disclaimer. The latest reading may predate that window. The note excludes names, phone numbers and free-text notes. If clipboard access fails, select the read-only preview to copy manually. Copying does not send a message.
+- In **Care Profile**, save a phone number to enable **Call Oncology Team** on both views. Confirming a new personal profile from the demo discards the sample logs and resets the checklist.
+- **Export Backup** downloads all records, including notes and profile details, as an unencrypted `frostshield-backup-YYYY-MM-DD.json` file. Keep the file and clipboard private. Clearing browser data does not delete downloaded copies.
+- **Import Backup** accepts a version 1 FrostShield JSON file up to 1,000,000 bytes. Review the record type and count before confirming replacement. Invalid files leave current data untouched. Demo backups remain labeled. Files larger than the limit can be exported but cannot be restored through this importer.
+- Use Tab to reach the active navigation tab. Left and Right switch views. Home and End jump to the first and last views.
+
 ## Run locally
 
 Use Node.js 22.12 or newer in the 22.x line and npm. Run these commands from the repository root.

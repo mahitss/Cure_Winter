@@ -2,6 +2,7 @@ import { Download, Upload } from "lucide-react";
 import { useRef, useState } from "react";
 import type { FrostShieldState } from "../../lib/schemas";
 import { BACKUP_LIMIT, exportBackup, importBackup } from "../../lib/storage";
+import { downloadFile } from "../ui/download";
 
 export default function Backup({ state, restore }: {
   state: FrostShieldState; restore: (next: FrostShieldState) => boolean;
@@ -17,13 +18,7 @@ export default function Backup({ state, restore }: {
     setError("");
     try {
       const blob = exportBackup(state);
-      const anchor = document.createElement("a");
-      const today = new Date();
-      const localDate = new Date(today.getTime() - today.getTimezoneOffset() * 60000);
-      anchor.download = "frostshield-backup-" + localDate.toISOString().slice(0, 10) + ".json";
-      anchor.href = URL.createObjectURL(blob);
-      anchor.click();
-      setTimeout(() => URL.revokeObjectURL(anchor.href), 1000);
+      downloadFile(blob, "backup");
       if (blob.size > BACKUP_LIMIT) setMessage("Export exceeds 1 MB and cannot be reimported.");
     } catch {
       setError("Could not export the current record.");

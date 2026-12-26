@@ -4,8 +4,11 @@ import Alert from "../ui/Alert";
 import Records from "../ui/Records";
 import TemperatureChart from "../ui/TemperatureChart";
 import Handoff from "../ui/Handoff";
+import Questions from "./Questions";
+import type { Care } from "../ui/care";
 
-export default function Summary({ state, recent, alert, date }: {
+export default function Summary({ state, recent, alert, date, update }: {
+  update?: Care["update"];
   state: FrostShieldState; recent: LogEntry[]; alert: TriageResult; date: string;
 }) {
   const { profile } = state;
@@ -18,6 +21,7 @@ export default function Summary({ state, recent, alert, date }: {
       <span>First name: {profile.patientFirstName || "Anonymous"}</span>
       <span>Cycle day: {profile.cycleDay ?? "—"}</span>
       <span>Oncology team: {profile.oncologyTeamPhone || "Not set"}</span>
+      {profile.nextVisitDate && <span>Next visit: {profile.nextVisitDate}</span>}
     </div>
     <h3>Alerts · Last 24 hours</h3>
     <Alert result={alert}/>
@@ -27,7 +31,6 @@ export default function Summary({ state, recent, alert, date }: {
     {recent.length ? <Records logs={recent} unit={profile.tempUnitPreference}/> : <p>No entries in the last 24 hours.</p>}
     <h3>Incomplete winter safety items</h3>
     {pending.length ? <ul>{pending.map(item => <li key={item.id}>{item.label}</li>)}</ul> : <p>None outstanding.</p>}
-    <h3>Questions for Your Oncologist</h3>
-    <div className="questions"><hr/><hr/><hr/></div>
+    <Questions questions={state.questions} update={update}/>
   </article>;
 }

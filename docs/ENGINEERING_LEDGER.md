@@ -1,5 +1,17 @@
 # FrostShield engineering ledger
 
+## M001.7 · 2026-12-26 · PENDING REVIEW
+
+**Scope.** Branched feat/m001-7-pwa-questions-csv from clean 6dccba09b8fef885b29e0d4e35b9396be4ee3547. Added the manifest, shield and snowflake icons, production service worker and readiness status, visit countdown, saved summary questions, CSV export and tests. No new dependencies, backend or changes to triage thresholds.
+
+**Offline behavior.** On first online production use, the worker caches the public root document after its referenced Next.js chunks, manifest and icons are available. Home navigation tries the network first and falls back to the cached shell. Matching assets use cache first. The worker does not cache user records or exports. Keep the shell free of server-rendered personal data. Bump the shell cache version for incompatible changes. Site data eviction can remove offline access.
+
+**Data and printing.** Optional profile.nextVisitDate and top-level questions preserve the v1 storage key and accept legacy snapshots. The countdown compares local calendar days. Questions are trimmed, nonblank and limited to 20 entries of 200 characters. Saved questions print above two handwritten lines. Long records may continue onto additional pages. CSV uses original units, quotes fields, doubles embedded quotes and prefixes formula-like or leading control characters with an apostrophe. Downloads include private notes and are unencrypted.
+
+**Verification.** Lint, strict TypeScript, Vitest (55/55), production build and Playwright (30/30) exited 0. tests/visit-export.test.ts covers CSV guards, v1 compatibility, dates and question bounds. tests/e2e/offline.spec.ts checks manifest, offline reload, persisted edits, CSV contents, countdown, one-page sample A4 output and layout at 1440 and 390 CSS pixels. A separate persistent Chromium profile reported zero installability errors. After closing Chromium and stopping the local server, a fresh offline browser process received HTTP 200 via the service worker and displayed its saved question. Playwright reported a terminal color environment warning.
+
+**Release boundary.** No merge or production deployment. Physical-device installation and offline cold start, other browser engines, production CDN caching, actual printing, spreadsheet client behavior and clinical review remain UNVERIFIED. Recheck the deployed origin and back up records before testing rollback to older strict v1 readers that cannot accept the new optional fields.
+
 ## M001.6 · 2026-12-26 · PENDING REVIEW
 
 **Scope.** Branched feat/m001-6-product-polish from clean main at 5df6305210d5c681bc5f3e946396580c6a642a14. Added the TemperatureChart, Handoff and Backup components, integrated Overview, Profile and Summary, updated Companion navigation, Alert live regions, print and focus styles, storage helpers, README and this ledger. No package, schema, triage or storage key changes.

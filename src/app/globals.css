@@ -215,8 +215,25 @@ input[type=checkbox] { width:18px; height:18px; flex:none; accent-color:var(--te
   .tags span { padding:3px 4px }
   aside { align-items:start }
 }
-@page { margin:12mm }
+.offlineStatus { text-align:center; color:var(--teal); margin-bottom:6px }
+.visit, .clinicQuestions li div, .clinicQuestions form { display:flex; align-items:center; gap:10px }
+.visit { margin-top:16px; padding:12px 18px; flex-wrap:wrap }
+.visit svg, .visit time { color:var(--teal) }
+.visit time { margin-left:auto; font-weight:600 }
+.logHead { flex-wrap:wrap }
+button:disabled { cursor:not-allowed; opacity:.55 }
+.clinicQuestions ol { list-style:decimal; padding-left:24px }
+.clinicQuestions li div { justify-content:space-between; border-bottom:var(--line) }
+.clinicQuestions li span { min-width:0 }
+.clinicQuestions form { flex-wrap:wrap; align-items:flex-end; margin:16px 0 }
+.clinicQuestions label { min-width:0; flex:1 1 255px }
+.clinicQuestions small { width:100% }
+input[type=date] { min-width:0 }
+@page { size:A4; margin:12mm }
 @media print {
+  .offlineStatus { display:none }
+  .clinicQuestions li div { display:block; border:none; margin-bottom:3pt }
+  .clinicQuestions h3 { break-after:avoid }
   .masthead, button, .heading, form, .winter, .handoff, [role=tabpanel] > :not(.sheet) { display:none !important }
   .sheet .trend .panelHead { min-height:0 }
   .sheet .trend .panelHead svg, .sheet .trend small { display:none }

@@ -8,12 +8,15 @@ import Profile from "./Profile";
 import Backup from "./Backup";
 import TemperatureChart from "../ui/TemperatureChart";
 import Handoff from "../ui/Handoff";
+import { visitCountdown } from "../../lib/visit";
 
-export default function Overview({ state, update, logs, recent, alert, openLog, restore }: Care & {
+export default function Overview({ state, update, logs, recent, alert, openLog, restore, now }: Care & {
+  now: number;
   restore: (record: Care["state"]) => boolean;
   logs: LogEntry[]; recent: LogEntry[]; alert: TriageResult; openLog: () => void;
 }) {
   const { profile, checklist } = state;
+  const visit = profile.nextVisitDate && visitCountdown(profile.nextVisitDate, new Date(now));
   const done = checklist.filter(item => item.checked).length;
   const latest = logs.find(entry => entry.temperature !== undefined);
   const stats = [
@@ -27,6 +30,10 @@ export default function Overview({ state, update, logs, recent, alert, openLog, 
   return <>
     <Alert result={alert}/>
     <Handoff state={state} recent={recent} alert={alert}/>
+    {visit && <div className="panel visit">
+      <CalendarDays size={20}/><strong>Next Clinic Visit</strong>
+      <time dateTime={profile.nextVisitDate}>{visit}</time>
+    </div>}
     <section className="metrics" aria-label="Quick statistics">
       {stats.map(([Icon, title, value, detail]) => <div className="panel metric" key={title}>
         <span className="tile"><Icon size={22}/></span>
@@ -46,7 +53,7 @@ export default function Overview({ state, update, logs, recent, alert, openLog, 
       </div>
       <section className="panel">
         <div className="panelHead"><h3><UserRound/>Care Profile</h3></div>
-        <Profile key={profile.updatedAt} state={state} update={update} restore={restore}/>
+        <Profile key={profile.updatedAt} state={state} update={update} restore={restore} visit={visit}/>
         <Backup state={state} restore={restore}/>
       </section>
     </div>

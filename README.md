@@ -15,9 +15,18 @@ FrostShield helps caregivers record symptoms and temperatures during winter, kee
 
 **Clear Data** removes the current record and saves a blank personal profile with unchecked default tasks. **Reset Demo** replaces the record with fresh samples. Both require confirmation. Use fictional information for evaluation.
 
-## Caregiver handoff and backups
+## Offline use and clinic preparation
 
-M001.6 · **PENDING REVIEW**
+M001.7 · **PENDING REVIEW**
+
+1. Open the production site over HTTPS or run a local production build on localhost. Wait for **Available offline on this device** in the footer before disconnecting. Use the browser's install command or Add to Home Screen if offered. Reopen the same site in the same browser profile. The development server does not register the service worker.
+2. Edit **Care Profile** to set or remove the next clinic date. The overview countdown uses local calendar days. Past visits display their date.
+3. In **Clinic Summary**, save up to 20 questions of 200 characters each. Print preview includes saved questions and blank space for handwriting. Longer records can use additional pages so no questions are silently omitted.
+4. **Export CSV** in the symptom log downloads the original timestamps, readings, units, symptoms, cycle days and notes. Cells with spreadsheet formula prefixes receive a leading apostrophe. Keep the unencrypted file private. Use JSON for restores.
+
+The worker fetches the home page from the network first and falls back to the cached shell. It caches the public manifest, icons and static JavaScript and CSS, separately from personal records. Offline use depends on the browser retaining site data. Browser cleanup or eviction can remove the cached app or records. Keep a private backup. Older v1 backups work without questions or a visit date.
+
+## Caregiver handoff and backups
 
 - **Temperature Trend** on Overview and Clinic Summary plots readings from the last 24 hours in the profile unit. Dashed lines identify Watch at 99.5°F / 37.5°C and Urgent at 100.4°F / 38.0°C. Display values round to one decimal. The original readings determine alerts.
 - **Copy Note for Oncology Team** copies cycle day, current status, latest recorded temperature with timestamp, symptoms reported over 24 hours and a disclaimer. The latest reading may predate that window. The note excludes names, phone numbers and free-text notes. If clipboard access fails, select the read-only preview to copy manually. Copying does not send a message.
@@ -60,7 +69,7 @@ GitHub Actions runs a single Node 22 job on pushes and pull requests targeting `
 - `src/lib/schemas.ts` defines the Zod contracts. `storage.ts` validates reads and writes under `frostshield_state_v1`. Missing, corrupt or inaccessible records produce a labeled demo fallback. Reading alone does not overwrite the stored record.
 - `src/lib/triage.ts` evaluates recent entries locally. It compares the original readings before rounding for display. The app has no external data API, account system or cloud synchronization.
 - Browser localStorage is **unencrypted** and shared within the same browser profile and origin. Changing devices, browsers, ports or domains does not transfer records. Clearing site data can erase them. Avoid shared devices and protect exported PDFs separately.
-- If a save fails, keep the tab open and use **Retry save** after restoring storage access. Unsaved changes may disappear on reload. Local storage does not guarantee an offline cold start.
+- If a save fails, keep the tab open and use **Retry save** after restoring storage access. Unsaved changes may disappear on reload.
 - Checklist items remain checked until changed or reset. There is no automatic daily rollover.
 
 ## Release preparation

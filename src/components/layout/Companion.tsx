@@ -156,13 +156,13 @@ export default function Companion({ brand }: { brand: ReactNode }) {
           </div>}
           {summary && <button className="primary" onClick={() => window.print()}><Printer/>Print / Save as PDF</button>}
         </div>
-        {view === "Overview" && <Overview state={state} update={update} alert={alert} restore={restore}
+        {view === "Overview" && <Overview state={state} update={update} alert={alert} restore={restore} now={now}
           logs={logs} recent={recent} openLog={() => go("Symptom & Fever Log")} />}
         {view === "Symptom & Fever Log" && <>
           <Alert result={alert}/><Log state={state} update={update} logs={logs}/>
         </>}
         {view === "Winter Safety Checklist" && <Checklist state={state} update={update}/>}
-        {summary && <Summary state={state} recent={recent} alert={alert} date={date}/>}
+        {summary && <Summary state={state} recent={recent} alert={alert} date={date} update={update}/>}
       </>}
       </>}
       </div>)}

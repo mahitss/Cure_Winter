@@ -1,5 +1,6 @@
 import { Info, Shield, Snowflake } from "lucide-react";
 import Companion from "../components/layout/Companion";
+import OfflineStatus from "../components/layout/OfflineStatus";
 
 export default function Home() {
   return (
@@ -18,6 +19,7 @@ export default function Home() {
         </div>
       } />
       <footer className="wrap">
+        <OfflineStatus/>
         <aside><Info size={17} /><span>Informational only — not a medical diagnosis; contact your oncology team for clinical advice</span></aside>
       </footer>
     </>

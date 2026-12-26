@@ -3,7 +3,7 @@ import { toCelsius, toFahrenheit } from "../../lib/triage";
 
 export type Care = {
   state: FrostShieldState;
-  update: (changes: Partial<Pick<FrostShieldState, "logs" | "checklist" | "profile">>) => void;
+  update: (changes: Partial<Pick<FrostShieldState, "logs" | "checklist" | "profile" | "questions">>) => void;
 };
 
 export function label(text: string) {

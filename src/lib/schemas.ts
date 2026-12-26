@@ -38,6 +38,7 @@ export const ChecklistItemSchema = z.strictObject({
 });
 
 export const CareProfileSchema = z.strictObject({
+  nextVisitDate: z.iso.date().optional(),
   patientFirstName: z.string().trim().optional(),
   cycleDay,
   oncologyTeamPhone: z.string().trim().optional(),
@@ -45,7 +46,10 @@ export const CareProfileSchema = z.strictObject({
   updatedAt: instant,
 });
 
+export const QuestionsSchema = z.array(z.string().trim().min(1).max(200)).max(20);
+
 export const FrostShieldStateSchema = z.strictObject({
+  questions: QuestionsSchema.optional(),
   schemaVersion: z.literal(1),
   profile: CareProfileSchema,
   logs: z.array(LogEntrySchema),

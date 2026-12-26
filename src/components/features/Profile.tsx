@@ -4,7 +4,8 @@ import { CareProfileSchema, type CareProfile } from "../../lib/schemas";
 import { createSeededState } from "../../lib/storage";
 import type { Care } from "../ui/care";
 
-export default function Profile({ state: { profile, seeded }, update, restore }: Care & {
+export default function Profile({ state: { profile, seeded }, update, restore, visit }: Care & {
+  visit?: string;
   restore: (record: Care["state"]) => boolean;
 }) {
   const [personal, setPersonal] = useState<CareProfile>();
@@ -15,12 +16,13 @@ export default function Profile({ state: { profile, seeded }, update, restore }:
     <dl>
       <dt>First name</dt><dd>{profile.patientFirstName || "Anonymous"}</dd>
       <dt>Cycle day</dt><dd>{profile.cycleDay ?? "—"}</dd>
+      <dt>Next Clinic Visit</dt><dd>{visit ?? "Not set"}</dd>
       <dt>Oncology team</dt><dd>{profile.oncologyTeamPhone || "Not set"}</dd>
       <dt>Temperature unit</dt><dd>°{profile.tempUnitPreference}</dd>
     </dl>
   </>;
   if (personal) return <div className="pad">
-    <p>Start a personal profile? This replaces the demo entries and resets the checklist.</p>
+    <p>Start a personal profile? This removes demo entries and questions and resets the checklist.</p>
     {error && <p role="alert">{error}</p>}
     <div className="actions">
       <button onClick={() => { setPersonal(undefined); edit(false); setError(""); }}>Cancel</button>
@@ -39,12 +41,14 @@ export default function Profile({ state: { profile, seeded }, update, restore }:
     const data = new FormData(event.currentTarget);
     const parsed = CareProfileSchema.safeParse({
       patientFirstName: data.get("name") || undefined,
+      nextVisitDate: data.get("visit") || undefined,
       oncologyTeamPhone: data.get("phone") || undefined,
       tempUnitPreference: data.get("unit"),
       cycleDay: data.get("day") ? Number(data.get("day")) : undefined,
       updatedAt: new Date().toISOString(),
     });
-    if (!parsed.success) return setError("Use a positive whole number for cycle day.");
+    if (!parsed.success) return setError(parsed.error.issues[0].path[0] === "nextVisitDate"
+      ? "Enter a valid clinic visit date." : "Use a positive whole number for cycle day.");
     const phone = parsed.data.oncologyTeamPhone;
     if (phone && !/^\+?\d+$/.test(phone.replace(/[\s().-]/g, ""))) {
       return setError("Enter a phone number with digits and an optional leading +.");
@@ -59,6 +63,7 @@ export default function Profile({ state: { profile, seeded }, update, restore }:
     {seeded && <p>Adding a name or phone number starts a personal record after confirmation.</p>}
     <label>First name<input name="name" defaultValue={profile.patientFirstName} maxLength={60}/></label>
     <label>Cycle day<input name="day" type="number" step="any" defaultValue={profile.cycleDay}/></label>
+    <label>Next Clinic Visit (optional)<input name="visit" type="date" defaultValue={profile.nextVisitDate}/></label>
     <label>Oncology team phone<input name="phone" type="tel" defaultValue={profile.oncologyTeamPhone} maxLength={40}/></label>
     <label>Temperature unit<select name="unit" defaultValue={profile.tempUnitPreference}>
       <option value="F">°F</option><option value="C">°C</option>

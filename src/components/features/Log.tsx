@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { NotebookText, Plus } from "lucide-react";
+import { Download, NotebookText, Plus } from "lucide-react";
+import { logsCsv } from "../../lib/csv";
+import { downloadFile } from "../ui/download";
 import { LogEntrySchema, SymptomTagSchema, TemperatureUnitSchema, type LogEntry } from "../../lib/schemas";
 import { label, newId, type Care } from "../ui/care";
 import Records from "../ui/Records";
@@ -7,6 +9,7 @@ import Records from "../ui/Records";
 export default function Log({ state, update, logs }: Care & { logs: LogEntry[] }) {
   const [notes, setNotes] = useState("");
   const [error, setError] = useState("");
+  const [exportFailed, setExportFailed] = useState(false);
   const { profile } = state;
   const unit = profile.tempUnitPreference;
 
@@ -60,7 +63,18 @@ export default function Log({ state, update, logs }: Care & { logs: LogEntry[] }
       </form>
     </section>
     <section className="panel">
-      <div className="panelHead"><h3><NotebookText/>Log History ({logs.length})</h3></div>
+      <div className="panelHead logHead">
+        <h3><NotebookText/>Log History ({logs.length})</h3>
+        <button className="link" disabled={!logs.length} onClick={() => {
+          setExportFailed(false);
+          try {
+            downloadFile(new Blob([logsCsv(logs)], { type: "text/csv;charset=utf-8" }), "logs");
+          } catch {
+            setExportFailed(true);
+          }
+        }}><Download/>Export CSV</button>
+      </div>
+      {exportFailed && <p role="alert" className="warning">Could not export the log.</p>}
       <Records logs={logs} unit={unit} detailed
         remove={id => update({ logs: logs.filter(entry => entry.id !== id) })}/>
     </section>

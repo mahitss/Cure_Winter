@@ -58,7 +58,7 @@ it("rejects malformed, unsupported, injected and nested invalid input", async ()
     "{", JSON.stringify({ ...state, schemaVersion: 2 }),
     JSON.stringify({ ...state, profile: { ...state.profile, extra: true } }),
     JSON.stringify({ ...state, logs: [{ ...state.logs[0], notes: "x".repeat(501) }] }),
-    JSON.stringify(state).replace('{"schemaVersion"', '{"__proto__":{},"schemaVersion"'),
+    JSON.stringify({ ...state, ["__proto__"]: {} }),
   ]) await expect(importBackup(new Blob([raw]))).rejects.toThrow();
 });
 

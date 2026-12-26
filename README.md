@@ -15,9 +15,17 @@ FrostShield helps caregivers record symptoms and temperatures during winter, kee
 
 **Clear Data** removes the current record and saves a blank personal profile with unchecked default tasks. **Reset Demo** replaces the record with fresh samples. Both require confirmation. Use fictional information for evaluation.
 
-## Offline use and clinic preparation
+## Daily checklist and history filters
 
-M001.7 · **PENDING REVIEW**
+M001.8 · **PENDING REVIEW**
+
+- **Quick Start** appears on the demo Overview. Jump directly to the log, checklist or summary. Dismissing it lasts across views until the page reloads or you reset the demo.
+- **Winter Safety Checklist** uses the device's local calendar. At midnight, or on reopening the app, the previous recorded date and completion count appear above the tasks. All tasks, including custom items, start unchecked for the new day. Only one previous summary is kept. Skipped dates are not filled in.
+- **Older v1 backups** without a checklist date start on the import date with their checked items intact. Dated backups from earlier days roll forward when restored. The storage key is unchanged.
+- **Watch & Urgent** evaluates each entry at the time it was recorded, so older readings remain searchable. The live banner still considers all entries in the last 24 hours and can combine symptoms across entries. Filters do not affect the banner.
+- Select one or more symptom chips to match any selected symptom. Search notes and symptom labels to narrow that selection. **Clear filters** restores the complete history. **Export CSV · All entries** includes every log, even when filters hide rows.
+
+## Offline use and clinic preparation
 
 1. Open the production site over HTTPS or run a local production build on localhost. Wait for **Available offline on this device** in the footer before disconnecting. Use the browser's install command or Add to Home Screen if offered. Reopen the same site in the same browser profile. The development server does not register the service worker.
 2. Edit **Care Profile** to set or remove the next clinic date. The overview countdown uses local calendar days. Past visits display their date.
@@ -70,7 +78,6 @@ GitHub Actions runs a single Node 22 job on pushes and pull requests targeting `
 - `src/lib/triage.ts` evaluates recent entries locally. It compares the original readings before rounding for display. The app has no external data API, account system or cloud synchronization.
 - Browser localStorage is **unencrypted** and shared within the same browser profile and origin. Changing devices, browsers, ports or domains does not transfer records. Clearing site data can erase them. Avoid shared devices and protect exported PDFs separately.
 - If a save fails, keep the tab open and use **Retry save** after restoring storage access. Unsaved changes may disappear on reload.
-- Checklist items remain checked until changed or reset. There is no automatic daily rollover.
 
 ## Release preparation
 

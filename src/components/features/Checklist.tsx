@@ -4,7 +4,7 @@ import { ChecklistItemSchema } from "../../lib/schemas";
 import { label, newId, type Care } from "../ui/care";
 
 const categories = ChecklistItemSchema.shape.category.options;
-export default function Checklist({ state: { checklist }, update }: Care) {
+export default function Checklist({ state: { checklist, previousChecklistSummary: previous }, update }: Care) {
   const [error, setError] = useState(false);
   const done = checklist.filter(item => item.checked).length;
   return <div className="columns">
@@ -12,6 +12,7 @@ export default function Checklist({ state: { checklist }, update }: Care) {
       <div className="panelHead"><h3><ClipboardCheck/>{done} of {checklist.length} completed</h3></div>
       <div className="pad">
         <progress value={done} max={checklist.length || 1} aria-label="Checklist completion"/>
+        {previous && <small>Previous day ({previous.date}): {previous.completed}/{previous.total} completed</small>}
         {categories.map(category => <fieldset key={category}>
           <legend>{label(category)}</legend>
           {checklist.filter(item => item.category === category).map(item =>

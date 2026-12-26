@@ -49,6 +49,12 @@ export const CareProfileSchema = z.strictObject({
 export const QuestionsSchema = z.array(z.string().trim().min(1).max(200)).max(20);
 
 export const FrostShieldStateSchema = z.strictObject({
+  checklistDate: z.iso.date().optional(),
+  previousChecklistSummary: z.strictObject({
+    date: z.iso.date(),
+    completed: z.int().nonnegative(),
+    total: z.int().nonnegative(),
+  }).refine(summary => summary.completed <= summary.total).optional(),
   questions: QuestionsSchema.optional(),
   schemaVersion: z.literal(1),
   profile: CareProfileSchema,

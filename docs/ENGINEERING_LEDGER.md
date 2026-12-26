@@ -1,5 +1,17 @@
 # FrostShield engineering ledger
 
+## M001.8 · 2026-12-26 · PENDING REVIEW
+
+**Scope.** Branched feat/m001-8-rollover-filters-guide from 470d67d6b4c948827bf5b6791e11dadf28fa375d. Added QuickStart, LogHistory and logFilters. Updated the checklist, overview, log, companion shell, CSS, schemas, storage, README and ledger. No dependency, triage or storage key change.
+
+**Daily state.** Optional checklistDate and previousChecklistSummary keep v1 snapshots readable. Missing dates initialize to the local calendar date without discarding progress. A new day saves the last recorded date and counts, then clears checks while keeping every task. Skipped days do not generate fictional records. Check on mount, import, local midnight, focus and periodic refresh. Failed rollover saves show Retry save. An unreadable snapshot is not overwritten on initial load.
+
+**History and guide.** Watch & Urgent uses evaluateTriage for one entry at its own timestamp. Any selected symptom matches, combined with the level and case-insensitive notes or symptom search. The live 24-hour alert and complete CSV export remain independent of the filtered table. The demo guide links to all three other views. Its dismissal lasts across tab changes until reload or Reset Demo.
+
+**Evidence.** The first Vitest run failed one test because tests/polish.test.tsx assumed schemaVersion was the first JSON property and no longer inserted the invalid key. Changed that fixture to construct the key explicitly. Final lint, TypeScript, Vitest (64/64), build and Playwright (40/40 in 1.1 minutes) exited 0. tests/daily-history.test.ts checks v1 imports, rollover, schema bounds and history predicates. tests/e2e/daily-history.spec.ts checks all guide links, dismissal, filters, complete CSV output, overdue and open-midnight rollovers and failed-write retry on 1440px and 390px Chromium. No horizontal overflow in the tested views.
+
+**Release boundary.** No merge or deployment. Hosted CI for this branch, real-device sleep and timezone transitions, multi-tab editing conflicts, production PWA updates and clinical validation remain UNVERIFIED. Back up records before rollback because older strict readers may reject the additional fields.
+
 ## M001.7 · 2026-12-26 · PENDING REVIEW
 
 **Scope.** Branched feat/m001-7-pwa-questions-csv from clean 6dccba09b8fef885b29e0d4e35b9396be4ee3547. Added the manifest, shield and snowflake icons, production service worker and readiness status, visit countdown, saved summary questions, CSV export and tests. No new dependencies, backend or changes to triage thresholds.

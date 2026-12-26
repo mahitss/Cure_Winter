@@ -9,8 +9,10 @@ import Backup from "./Backup";
 import TemperatureChart from "../ui/TemperatureChart";
 import Handoff from "../ui/Handoff";
 import { visitCountdown } from "../../lib/visit";
+import QuickStart, { type GuideActions } from "./QuickStart";
 
-export default function Overview({ state, update, logs, recent, alert, openLog, restore, now }: Care & {
+export default function Overview({ state, update, logs, recent, alert, openLog, restore, now, guide }: Care & {
+  guide?: GuideActions;
   now: number;
   restore: (record: Care["state"]) => boolean;
   logs: LogEntry[]; recent: LogEntry[]; alert: TriageResult; openLog: () => void;
@@ -28,6 +30,7 @@ export default function Overview({ state, update, logs, recent, alert, openLog, 
   ] as const;
 
   return <>
+    {guide && <QuickStart actions={guide} openLog={openLog}/>}
     <Alert result={alert}/>
     <Handoff state={state} recent={recent} alert={alert}/>
     {visit && <div className="panel visit">

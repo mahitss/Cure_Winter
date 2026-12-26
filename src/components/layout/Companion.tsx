@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useState, type ReactNode } from "react";
 import {
   Activity, ClipboardCheck, FileText, FlaskConical, LayoutDashboard,
   Plus, Printer, RotateCcw, Trash2,
 } from "lucide-react";
 import type { FrostShieldState } from "../../lib/schemas";
-import { clearAllData, createSeededState, loadState, resetToSeededState, saveState } from "../../lib/storage";
+import { clearAllData, createSeededState, loadState, readStoredState, resetToSeededState, rollChecklist, saveState } from "../../lib/storage";
 import { evaluateTriage } from "../../lib/triage";
 import type { Care } from "../ui/care";
 import Overview from "../features/Overview";
@@ -30,18 +30,41 @@ export default function Companion({ brand }: { brand: ReactNode }) {
   const [pending, confirm] = useState<"Reset Demo" | "Clear Data" | null>(null);
   const [failed, setFailed] = useState(false);
   const [revision, setRevision] = useState(0);
+  const [guideDismissed, dismissGuide] = useState(false);
+
+  const refreshDay = useEffectEvent(() => {
+    const record = state ?? loadState();
+    const now = new Date();
+    const current = rollChecklist(record, now);
+    if (!state || current !== record) {
+      // A background tab must not overwrite newer edits or a corrupt snapshot at midnight.
+      const stored = state ? readStoredState() : record;
+      const next = stored && !failed ? rollChecklist(stored, now) : current;
+      if (stored && !failed && next !== stored) setFailed(!saveState(next));
+      setState(next);
+    }
+    setNow(now.getTime());
+  });
 
   useEffect(() => {
-    const refresh = () => setNow(Date.now());
-    const frame = requestAnimationFrame(() => {
-      setState(loadState());
-      refresh();
-    });
+    const refresh = () => refreshDay();
+    const frame = requestAnimationFrame(refresh);
     const timer = setInterval(refresh, 30000);
+    let midnight: ReturnType<typeof setTimeout>;
+    function scheduleMidnight() {
+      const next = new Date();
+      next.setHours(24, 0, 0, 0);
+      midnight = setTimeout(() => {
+        refresh();
+        scheduleMidnight();
+      }, Math.max(1, next.getTime() - Date.now()));
+    }
+    scheduleMidnight();
     window.addEventListener("focus", refresh);
     return () => {
       cancelAnimationFrame(frame);
       clearInterval(timer);
+      clearTimeout(midnight);
       window.removeEventListener("focus", refresh);
     };
   }, []);
@@ -66,14 +89,16 @@ export default function Companion({ brand }: { brand: ReactNode }) {
   };
 
   function restore(record: FrostShieldState) {
-    if (!saveState(record)) return false;
-    apply(record, true);
+    const current = rollChecklist(record, new Date());
+    if (!saveState(current)) return false;
+    apply(current, true);
     confirm(null);
     return true;
   }
 
   function replaceData() {
     if (pending === "Reset Demo") {
+      dismissGuide(false);
       const { state, persisted } = resetToSeededState();
       apply(state, persisted);
     } else {
@@ -157,7 +182,12 @@ export default function Companion({ brand }: { brand: ReactNode }) {
           {summary && <button className="primary" onClick={() => window.print()}><Printer/>Print / Save as PDF</button>}
         </div>
         {view === "Overview" && <Overview state={state} update={update} alert={alert} restore={restore} now={now}
-          logs={logs} recent={recent} openLog={() => go("Symptom & Fever Log")} />}
+          logs={logs} recent={recent} openLog={() => go("Symptom & Fever Log")}
+          guide={state.seeded && !guideDismissed ? {
+            dismiss: () => dismissGuide(true),
+            checklist: () => go("Winter Safety Checklist"),
+            summary: () => go("Clinic Summary"),
+          } : undefined} />}
         {view === "Symptom & Fever Log" && <>
           <Alert result={alert}/><Log state={state} update={update} logs={logs}/>
         </>}

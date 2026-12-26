@@ -1,8 +1,28 @@
 import { FrostShieldStateSchema, type FrostShieldState } from "./schemas";
+import { localDate } from "./visit";
 
 export const STORAGE_KEY = "frostshield_state_v1";
 
 export const BACKUP_LIMIT = 1_000_000;
+
+// Retain the last recorded day, even when the app was closed for several days.
+export function rollChecklist(state: FrostShieldState, now: Date): FrostShieldState {
+  const today = localDate(now);
+  if (state.checklistDate && state.checklistDate >= today) return state;
+  const dated = { ...state, checklistDate: today, updatedAt: now.toISOString() };
+  if (!state.checklistDate) return dated;
+  return {
+    ...dated,
+    previousChecklistSummary: {
+      date: state.checklistDate,
+      completed: state.checklist.filter(item => item.checked).length,
+      total: state.checklist.length,
+    },
+    checklist: state.checklist.map(item => item.checked
+      ? { ...item, checked: false, updatedAt: dated.updatedAt }
+      : item),
+  };
+}
 
 export function exportBackup(state: FrostShieldState) {
   const clean = FrostShieldStateSchema.parse(state);
@@ -35,6 +55,7 @@ export function createSeededState(): FrostShieldState {
 
   return FrostShieldStateSchema.parse({
     schemaVersion: 1,
+    checklistDate: localDate(new Date(now)),
     seeded: true,
     updatedAt,
     profile: { cycleDay: 8, tempUnitPreference: "F", updatedAt },
@@ -58,7 +79,7 @@ export function createSeededState(): FrostShieldState {
 }
 
 // Never overwrite unreadable records on load. The UI must label seeded data as demo.
-export function loadState(): FrostShieldState {
+export function readStoredState(): FrostShieldState | undefined {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (raw !== null) {
@@ -68,7 +89,11 @@ export function loadState(): FrostShieldState {
   } catch {
     // No browser, denied access or malformed JSON. Do not log private input.
   }
-  return createSeededState();
+  return undefined;
+}
+
+export function loadState(): FrostShieldState {
+  return readStoredState() ?? createSeededState();
 }
 
 export function saveState(state: FrostShieldState): boolean {

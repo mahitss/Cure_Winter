@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #ffffff;
+  --color-ink: #0f172a;
+  --color-copy: #334155;
+  --color-hairline: #e2e8f0;
+  --color-glacier: #0369a1;
+  --color-ice: #f0f9ff;
+  --font-sans: "Segoe UI", system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}

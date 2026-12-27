@@ -8,9 +8,9 @@ export type GuideActions = {
 
 export default function QuickStart({ actions, openLog }: { actions: GuideActions; openLog: () => void }) {
   const steps = [
-    ["Review the alert and temperature trend.", "Log", openLog],
-    ["Use Clear Data before tracking real entries.", "Checklist", actions.checklist],
-    ["Print the 1-page summary or install offline.", "Summary", actions.summary],
+    ["Review alerts & trend", "Log", openLog],
+    ["Clear demo before real use", "Checklist", actions.checklist],
+    ["Print or install offline", "Summary", actions.summary],
   ] as const;
   return <section aria-label="Quick Start" className="quickStart">
     <h3>Quick Start</h3>

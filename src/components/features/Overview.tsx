@@ -31,16 +31,18 @@ export default function Overview({ state, update, logs, recent, alert, openLog, 
 
   return <>
     {guide && <QuickStart actions={guide} openLog={openLog}/>}
-    <Alert result={alert}/>
-    <Handoff state={state} recent={recent} alert={alert}/>
+    <Alert result={alert}>
+      <Handoff state={state} recent={recent} alert={alert}/>
+    </Alert>
     {visit && <div className="panel visit">
       <CalendarDays size={20}/><strong>Next Clinic Visit</strong>
       <time dateTime={profile.nextVisitDate}>{visit}</time>
     </div>}
     <section className="metrics" aria-label="Quick statistics">
       {stats.map(([Icon, title, value, detail]) => <div className="panel metric" key={title}>
-        <span className="tile"><Icon size={22}/></span>
-        <div><p>{title}</p><strong>{value}</strong><small>{detail}</small></div>
+        <p><Icon size={14}/>{title}</p>
+        <strong>{value}</strong>
+        <small>{detail}</small>
       </div>)}
     </section>
     <div className="columns">

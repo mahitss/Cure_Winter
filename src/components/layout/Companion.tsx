@@ -276,7 +276,7 @@ export default function Companion({ brand }: { brand: ReactNode }) {
           <Alert result={alert}/><Log state={state} update={update} logs={logs}/>
         </>}
         {view === "Winter Safety Checklist" && <Checklist state={state} update={update}/>}
-        {summary && <Summary state={state} recent={recent} alert={alert} date={date} update={update}/>}
+        {summary && <Summary now={now} logs={logs} state={state} recent={recent} alert={alert} date={date} update={update}/>}
       </>}
       </>}
       </div>)}

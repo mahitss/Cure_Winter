@@ -15,7 +15,7 @@ it("frames an empty window without declaring the patient safe", () => {
 it("labels sample summaries, converts units and excludes completed tasks and private notes", () => {
   const state = createSeededState();
   state.profile.tempUnitPreference = "C";
-  const html = renderToStaticMarkup(<Summary state={state} date="Test date"
+  const html = renderToStaticMarkup(<Summary state={state} date="Test date" now={Date.parse(state.updatedAt)} logs={state.logs}
     alert={evaluateTriage(state.logs)} recent={state.logs}/>);
   expect(html).toContain("Demo Data");
   expect(html).toContain("37.6°C");
@@ -29,7 +29,7 @@ it("displays urgent reasons and guidance on a personal summary", () => {
   const state = createSeededState();
   state.seeded = false;
   state.logs = [{ ...state.logs[0], symptoms: ["confusion"], temperature: 100.4 }];
-  const html = renderToStaticMarkup(<Summary state={state} date="Test date"
+  const html = renderToStaticMarkup(<Summary state={state} date="Test date" now={Date.parse(state.updatedAt)} logs={state.logs}
     alert={evaluateTriage(state.logs)} recent={state.logs}/>);
   expect(html).not.toContain("Demo Data");
   expect(html).toContain("Reported symptom: confusion");

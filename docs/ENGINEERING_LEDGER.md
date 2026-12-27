@@ -1,6 +1,24 @@
 # FrostShield engineering ledger
 
-## M001.18 · 2026-12-27 · PENDING REVIEW
+## M001.24 · 2026-12-27 · PENDING REVIEW
+
+**M001.24 candidate** on `feat/m001-24-pulse-scope-docs` adds the elapsed badge and summary ranges. All 197 local checks passed (119 Vitest and 78 Playwright). Lint, TypeScript and the production build exited successfully. The seeded 72-hour summary fit one A4 page in Chromium for English standard text and Hindi A+. The branch is pending review and has not been deployed.
+
+Overview shows elapsed time since the newest recorded temperature. The existing refresh clock updates the label. After eight hours a subtle tint appears. Symptom-only entries do not reset the timer. The Clinic Summary defaults to a rolling 72 hours. Seven days and all history are available for the chart and table, with the range included in print. The current alert and handoff keep their 24-hour window. No new dependencies, saved fields or changes to clinical rules.
+
+## M001.22–M001.23 · Production
+
+**Production M001.23** is [0a16104](https://github.com/mahitss/Cure_Winter/commit/0a161043933ddf64b530d96d3bdf6a5a7b16baa1). [Hosted CI 52139710050](https://github.com/mahitss/Cure_Winter/actions/runs/52139710050) passed. M001.22 had 189 local checks (113 Vitest and 76 Playwright). Vercel deployment `dpl_K8Rs7M286aqd51spsgkr6GyutTAi` reached READY after a 16.580-second build. The four public endpoints returned HTTP 200. Production Chromium checked English and Hindi on desktop and mobile. A+ persisted at 115%, the Nurse / ER Card closed with Escape, and all three Quick Log starter chips populated drafts without saving. No overflow, console errors, runtime errors or failed requests were observed.
+
+## M001.20–M001.21 · Released
+
+English and Hindi labels, Simulate Alert, and offline .ics reminders shipped through [454076f](https://github.com/mahitss/Cure_Winter/commit/454076f). [CI 52137731594](https://github.com/mahitss/Cure_Winter/actions/runs/52137731594) passed. The language preference stays separate from backups. Browser tests compared CSV and JSON across languages.
+
+## M001.19 · Released
+
+Main advanced to `2f0fa73`, bringing the QR rendering changes into the release history. Voice Quick Log, the AES-GCM handoff with inline SVG QR and shift notes, and optional Open-Meteo context remain available. Historical scan evidence follows below.
+
+## M001.18 · 2026-12-27 · Historical QR verification
 
 Based on clean tracked main `b94cb07`. Branch `feat/m001-18-qr-scan-docs` keeps the existing four-module quiet zone and crispEdges, sets explicit white and black fills, and chooses whole CSS pixels per module from the container width. The encoder scores possible finder-like crosses when choosing among eight valid masks. An extra Vitest case covers fractional widths and the quiet zone. README and the release report now distinguish the production and candidate builds.
 

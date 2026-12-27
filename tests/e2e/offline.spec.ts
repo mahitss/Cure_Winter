@@ -48,10 +48,10 @@ test("profile saves the next visit and shows a countdown", async ({ page }) => {
   await page.getByLabel(/Next Clinic Visit/).fill(today);
   await fits(page);
   await page.getByRole("button", { name: "Save profile" }).click();
-  await expect(page.locator("time")).toContainText("Today");
+  await expect(page.locator(".visit time")).toContainText("Today");
   await page.reload();
   await expect(page.locator("dd").filter({ hasText: "Today" })).toBeVisible();
-  await expect(page.locator("time")).toHaveAttribute("datetime", today);
+  await expect(page.locator(".visit time")).toHaveAttribute("datetime", today);
   await fits(page);
 });
 

@@ -7,8 +7,10 @@ import { hindiInsight } from "../../lib/i18n";
 import { patternInsights } from "../../lib/patterns";
 import { time } from "./care";
 
-function Plot({ logs, unit }: { logs: LogEntry[]; unit: TemperatureUnit }) {
-  const { t } = useLanguage();
+type ChartProps = { logs: LogEntry[]; unit: TemperatureUnit; scope?: string };
+
+function Plot({ logs, unit, scope }: ChartProps) {
+  const { t, lang } = useLanguage();
   const [hovered, setHovered] = useState<string>();
   const [focused, setFocused] = useState<string>();
   const convert = unit === "F" ? toFahrenheit : toCelsius;
@@ -21,7 +23,7 @@ function Plot({ logs, unit }: { logs: LogEntry[]; unit: TemperatureUnit }) {
   }]).sort((a, b) => a.time - b.time);
   const first = points[0];
   const last = points[points.length - 1];
-  if (!first) return <p className="empty">{t.emptyChart}</p>;
+  if (!first) return <p className="empty">{scope ? t.scopeNoTemp : t.emptyChart}</p>;
   if (points.length === 1) return <p className="empty">
     {first.value.toFixed(1)}°{unit}{t.atTime}{first.label}. {t.more}
   </p>;
@@ -57,7 +59,8 @@ function Plot({ logs, unit }: { logs: LogEntry[]; unit: TemperatureUnit }) {
       <span>{t.urgent} {urgent.toFixed(1)}°{unit}</span>
     </div>
     <svg width="100%" height="156" role="img" aria-label={
-      `Temperature trend over the last 24 hours. ${points.length} readings from ${describe(first)} to ${describe(last)}. Watch ${watch}°${unit}, urgent ${urgent}°${unit}.`
+      lang === "hi" ? t.trend + " · " + (scope ?? t.last) + " · " + points.length + " रीडिंग" :
+      `Temperature trend · ${scope ?? t.last}. ${points.length} readings from ${describe(first)} to ${describe(last)}. Watch ${watch}°${unit}, urgent ${urgent}°${unit}.`
     }>
       <g fill="#485d72" fontSize="12">
         {ticks.map(v => <g key={v}>
@@ -87,7 +90,7 @@ function Plot({ logs, unit }: { logs: LogEntry[]; unit: TemperatureUnit }) {
   </div>;
 }
 
-export default function TemperatureChart({ logs, unit }: { logs: LogEntry[]; unit: TemperatureUnit }) {
+export default function TemperatureChart({ logs, unit, scope }: ChartProps) {
   const { t, lang } = useLanguage();
   const insights = patternInsights(logs);
   return <section className="trend">
@@ -96,7 +99,7 @@ export default function TemperatureChart({ logs, unit }: { logs: LogEntry[]; uni
         <strong>{t.pattern} · {insight.title}</strong> {insight.detail}
       </p>)}
     </div>}
-    <div className="panelHead"><h3><ChartLine/>{t.trend}</h3><small>{t.last}</small></div>
-    <Plot logs={logs} unit={unit}/>
+    <div className="panelHead"><h3><ChartLine/>{t.trend}</h3><small>{scope ?? t.last}</small></div>
+    <Plot scope={scope} logs={logs} unit={unit}/>
   </section>;
 }

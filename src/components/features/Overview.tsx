@@ -1,3 +1,4 @@
+import { lastCheck } from "../../lib/checkIn";
 import { useLanguage } from "../layout/Language";
 import Reminders from "../ui/Reminders";
 import DemoStrip from "./DemoStrip";
@@ -21,15 +22,20 @@ export default function Overview({ state, update, logs, recent, alert, openLog, 
   restore: (record: Care["state"]) => boolean;
   logs: LogEntry[]; recent: LogEntry[]; alert: TriageResult; openLog: () => void;
 }) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const { profile, checklist } = state;
   const visit = profile.nextVisitDate && visitCountdown(profile.nextVisitDate, new Date(now));
   const done = checklist.filter(item => item.checked).length;
-  const latest = logs.find(entry => entry.temperature !== undefined);
+  const check = lastCheck(logs, now, lang);
   const stats = [
     [CalendarDays, t.cycle, profile.cycleDay ?? "—", t.current],
-    [Thermometer, t.latest, reading(latest, profile.tempUnitPreference),
-      latest ? new Date(latest.timestamp).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : t.missing],
+    [Thermometer, t.latest, reading(check?.entry, profile.tempUnitPreference),
+      check ? <span className="checkAge" key="age">
+        <time dateTime={check.entry.timestamp} title={new Date(check.entry.timestamp).toLocaleString(lang)}>
+          {new Date(check.entry.timestamp).toLocaleTimeString(lang === "hi" ? "hi-IN" : "en-US", { hour: "numeric", minute: "2-digit" })}
+        </time>
+        <span className={check.reminder ? "elapsed reminder" : "elapsed"}>{check.text}</span>
+      </span> : t.missing],
     [ClipboardCheck, t.safety, done + "/" + checklist.length, <progress key="done" aria-label={t.completion} value={done} max={checklist.length || 1}/>],
     [NotebookText, t.recent, recent.length, t.last],
   ] as const;

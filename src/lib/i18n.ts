@@ -4,6 +4,10 @@ export const languageKey = "frostshield_lang_v1";
 export type Language = "en" | "hi";
 
 const en = {
+  hours72: "72 Hours", days7: "7 Days", range: "Summary Range",
+  last72: "Last 72 Hours", last7: "Last 7 Days", allTime: "All history",
+  scopeEmpty: "No entries in this range.", scopeNoTemp: "No temperature readings in this range.",
+  historyTitle: "Temperatures & symptoms",
   textSize: "Text size", standardText: "Standard text", largeText: "Large text",
   nurse: "Show Nurse Card", nurseTitle: "Nurse / ER Card", closeCard: "Close",
   notRecorded: "None recorded", starters: "Starter readings",
@@ -211,6 +215,10 @@ const en = {
 };
 
 const hi: typeof en = {
+  hours72: "72 घंटे", days7: "7 दिन", range: "सारांश की अवधि",
+  last72: "पिछले 72 घंटे", last7: "पिछले 7 दिन", allTime: "पूरा रिकॉर्ड",
+  scopeEmpty: "इस अवधि में कोई प्रविष्टि नहीं है।", scopeNoTemp: "इस अवधि में तापमान की कोई रीडिंग नहीं है।",
+  historyTitle: "तापमान और लक्षण",
   textSize: "अक्षरों का आकार", standardText: "सामान्य अक्षर", largeText: "बड़े अक्षर",
   nurse: "नर्स कार्ड दिखाएँ", nurseTitle: "नर्स / आपातकालीन कार्ड", closeCard: "बंद करें",
   notRecorded: "कुछ दर्ज नहीं है", starters: "त्वरित प्रविष्टि के विकल्प",

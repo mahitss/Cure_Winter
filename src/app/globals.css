@@ -414,7 +414,15 @@ input[type=date] { min-width:0 }
   .nurseBody dt { font-size:1rem; margin-top:.6rem }
   .nurseBody dd { font-size:1.25rem }
 }
+.checkAge, .summaryRange { display:flex; align-items:center; flex-wrap:wrap; gap:6px }
+.elapsed { display:inline-block; padding:2px 7px; border-radius:12px; background:#f1f5f9; color:#334155; font-weight:600 }
+.elapsed.reminder { background:var(--color-ice); color:#075d68; box-shadow:inset 0 0 0 1px #b8e2e4 }
+.summaryRange { justify-content:space-between; margin-bottom:12px; font-size:.9375rem }
+.summaryRange .language { flex-wrap:wrap }
+.summaryRange button { min-height:40px }
 @media print {
+  .summaryRange { margin-bottom:4pt; font-size:10pt }
+  .summaryRange .language { display:none }
   .offlineStatus, .readingStrip, .sharing { display:none }
   .sheet .readingPoint { fill:white; stroke-width:2.5; outline:0 }
   .sheet .trend { margin:0 }

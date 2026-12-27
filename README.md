@@ -15,7 +15,16 @@ FrostShield helps caregivers record symptoms and temperatures during winter, kee
 
 **Clear Data** removes the current record and saves a blank personal profile with unchecked default tasks. **Reset Demo** replaces the record with fresh samples. Both require confirmation. Use fictional information for evaluation.
 
+## M001.24 review branch
+
+- **Latest Temperature** shows time since the last temperature reading in English or Hindi. A gentle highlight appears after more than eight hours. It is informational and does not change the alert.
+- **Clinic Summary** starts at **72 Hours** each time you open the tab. Use **7 Days** or **All** to expand the table and temperature chart. The printed heading shows the range. The buttons disappear in print. Long histories can span multiple pages. The alert and encrypted snapshot keep their 24-hour windows. CSV and JSON exports retain the complete record.
+
 ## Caregiver controls
+
+- Select **A** or **A+** for standard or 115% text. The browser stores this preference under `frostshield_scale_v1`.
+- Open **Show Nurse Card** from Overview or Clinic Summary to show the current alert, cycle day, latest temperature and timestamp, symptoms from the past 24 hours, team phone and first three questions. Close with Escape or **Close**.
+- In the log, use a starter chip, typed text or **Voice Quick Log** to prepare a draft. Review the temperature, symptoms and time before saving.
 
 - Choose **EN** or **हिन्दी** in the header. Navigation, alert guidance, the disclaimer, Quick Start and common actions switch languages. The preference uses `frostshield_lang_v1` separately from patient backups. Symptom chips, checklist categories, forms and backup controls use the selected language. Quick Log understands English. CSV headers and JSON keys stay unchanged. User-entered text stays as written.
 - In Demo mode, open **Simulate Alert** to explore hypothetical temperatures and symptoms. Try 101.5°F, then include two earlier samples to see sustained elevation. Only the simulator uses these samples. The separate Watch and Urgent Spike buttons replace demo readings.
@@ -44,7 +53,7 @@ In **Clinic Summary**, add an optional shift handover of up to 200 characters. C
 
 Scan the inline SVG using a trusted device or use **Copy link**. QR encoding runs entirely in the browser. Links beyond the QR byte limit still support copying. The recipient sees the previous 24 hours relative to the snapshot time. The demo scenario switcher is absent in personal mode.
 
-- **Temperature Trend** on Overview and Clinic Summary plots readings from the last 24 hours in the profile unit. Dashed lines identify Watch at 99.5°F / 37.5°C and Urgent at 100.4°F / 38.0°C. Display values round to one decimal. The original readings determine alerts.
+- **Temperature Trend** on Overview plots the last 24 hours in the profile unit. Clinic Summary uses the same unit for the selected range. Dashed lines identify Watch at 99.5°F / 37.5°C and Urgent at 100.4°F / 38.0°C. Display values round to one decimal. The original readings determine alerts.
 - **Copy Note for Oncology Team** copies cycle day, current status, latest recorded temperature with timestamp, symptoms reported over 24 hours and a disclaimer. The latest reading may predate that window. The note excludes names, phone numbers and free-text notes. If clipboard access fails, select the read-only preview to copy manually. Copying does not send a message.
 - In **Care Profile**, save a phone number to enable **Call Oncology Team** on both views. Confirming a new personal profile from the demo discards the sample logs and resets the checklist.
 - **Export Backup** downloads all records, including notes and profile details, as an unencrypted `frostshield-backup-YYYY-MM-DD.json` file. Keep the file and clipboard private. Clearing browser data does not delete downloaded copies.
@@ -64,7 +73,9 @@ Open [localhost:3000](http://localhost:3000). No account, environment variables,
 
 ## Verify a release candidate
 
-M001.17 production at `b94cb07` shipped with 172 local checks (108 Vitest and 64 Playwright). The M001.18 QR sizing and mask-selection candidate on `feat/m001-18-qr-scan-docs` passed 173 checks (109 Vitest and 64 Playwright). See the [release report](docs/RELEASE_REPORT.md) for scan evidence and deployment scope.
+**Production M001.23** is [0a16104](https://github.com/mahitss/Cure_Winter/commit/0a161043933ddf64b530d96d3bdf6a5a7b16baa1). [Hosted CI 52139710050](https://github.com/mahitss/Cure_Winter/actions/runs/52139710050) passed. M001.22 had 189 local checks (113 Vitest and 76 Playwright).
+
+**M001.24 candidate** on `feat/m001-24-pulse-scope-docs` adds the elapsed badge and summary ranges. All 197 local checks passed (119 Vitest and 78 Playwright). Lint, TypeScript and the production build exited successfully. The branch is pending review and has not been deployed. See the [release report](docs/RELEASE_REPORT.md).
 
 Stop the development server before building. Install the Playwright Chromium binary once per browser revision if it is missing.
 

@@ -1,8 +1,22 @@
 # FrostShield engineering ledger
 
-## M001.24 · 2026-12-27 · PENDING REVIEW
+## M001.26 · 2026-12-27 · PENDING REVIEW
 
-**M001.24 candidate** on `feat/m001-24-pulse-scope-docs` adds the elapsed badge and summary ranges. All 197 local checks passed (119 Vitest and 78 Playwright). Lint, TypeScript and the production build exited successfully. The seeded 72-hour summary fit one A4 page in Chromium for English standard text and Hindi A+. The branch is pending review and has not been deployed.
+**M001.26 · PENDING REVIEW** on `feat/m001-26-family-update-actions`. Copy Family Update prepares English or Hindi text for WhatsApp or SMS in Overview and Clinic Summary. The message includes the 24-hour alert, latest temperature and elapsed time, recent symptoms, cycle day and visit countdown where available, and a non-diagnostic disclaimer. It omits names, phone numbers, free-text notes and questions. Clipboard text still contains sensitive information. Review it and verify the recipient before sending. FrostShield sends no messages. If copying fails, select the text manually.
+
+Four optional action chips append localized text to the draft notes. They preserve existing notes, skip duplicate actions and respect the 500-character limit. Only Add Entry saves the draft.
+
+M001.26 local verification passed lint, strict TypeScript, production build and 207 tests (125 Vitest and 82 Playwright). Chromium verified clipboard content and fallback, unsaved note edits and zero horizontal overflow in English and Hindi at both text scales on 1440×900 and 390×844. No hosted deployment for this candidate.
+
+## M001.25 · 2026-12-27 · Production
+
+**M001.25 live on `main`** at [a0ac3c1](https://github.com/mahitss/Cure_Winter/commit/a0ac3c15fe4f0be5c306751f11df3a46913fb47c). [CI #52141885112](https://github.com/mahitss/Cure_Winter/actions/runs/52141885112) passed the quality job in 37 seconds. Vercel deployment `dpl_2wKqX81mZK1Y5fgJMNWjpcbkCU4d` reached READY after a 15.796-second build.
+
+M001.25 live Chromium checks covered EN and हिन्दी at A and A+ on both viewports. With synthetic history, the chart and table each showed 4, 5, 6 and 4 entries when switching from 72 Hours to 7 Days to All and back. The elapsed badge was localized and the 24-hour alert stayed unchanged.
+
+## M001.24 · 2026-12-27 · Released in M001.25
+
+**M001.24** on `feat/m001-24-pulse-scope-docs` adds the elapsed badge and summary ranges. All 197 local checks passed (119 Vitest and 78 Playwright). Lint, TypeScript and the production build exited successfully. The seeded 72-hour summary fit one A4 page in Chromium for English standard text and Hindi A+.
 
 Overview shows elapsed time since the newest recorded temperature. The existing refresh clock updates the label. After eight hours a subtle tint appears. Symptom-only entries do not reset the timer. The Clinic Summary defaults to a rolling 72 hours. Seven days and all history are available for the chart and table, with the range included in print. The current alert and handoff keep their 24-hour window. No new dependencies, saved fields or changes to clinical rules.
 

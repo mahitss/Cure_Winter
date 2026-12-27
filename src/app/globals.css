@@ -376,7 +376,10 @@ input[type=date] { min-width:0 }
   .toolbar, .legend, .readingStrip { flex-wrap:wrap }
   .language.scale button { min-width:38px }
   .starters { grid-column:1/-1; display:flex; gap:6px; flex-wrap:wrap }
-  .starters button {
+  .careActions legend { color:var(--color-copy); margin-bottom:5px; font-size:.8125rem }
+  .careActions div { display:flex; flex-wrap:wrap; gap:6px }
+  .careActions button:disabled { opacity:.65; cursor:default }
+  .starters button, .careActions button {
     border:var(--line); border-radius:18px; color:var(--teal);
     font-size:.8125rem; min-height:36px; padding:5px 9px;
   }

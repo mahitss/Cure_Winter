@@ -1,7 +1,8 @@
+import { familyUpdate } from "../../lib/familyUpdate";
 import NurseCard from "./NurseCard";
 import { useLanguage } from "../layout/Language";
-import { Copy, Phone } from "lucide-react";
-import { useState } from "react";
+import { Copy, MessageSquare, Phone } from "lucide-react";
+import { useEffect, useState } from "react";
 import type { FrostShieldState, LogEntry } from "../../lib/schemas";
 import type { TriageResult } from "../../lib/triage";
 import { label, reading } from "./care";
@@ -25,27 +26,39 @@ export function clinicNote({ state, recent, alert }: Props) {
 }
 
 export default function Handoff(props: Props) {
-  const note = clinicNote(props);
-  const [result, setResult] = useState<{ text: string; copied: boolean }>();
-  const { t } = useLanguage();
+  const [result, setResult] = useState<{ text: string; copied: boolean; revision: string; lang: string }>();
+  const { t, lang } = useLanguage();
+  const current = result?.revision === props.state.updatedAt && result.lang === lang ? result : undefined;
   const phone = props.state.profile.oncologyTeamPhone?.replace(/[\s().-]/g, "");
-  async function copy() {
+  useEffect(() => {
+    if (!result?.copied) return;
+    const timer = setTimeout(() => setResult(undefined), 3000);
+    return () => clearTimeout(timer);
+  }, [result]);
+
+  async function copy(text: string) {
+    setResult(undefined);
+    const snapshot = { text, revision: props.state.updatedAt, lang };
     try {
-      await navigator.clipboard.writeText(note);
-      setResult({ text: note, copied: true });
+      await navigator.clipboard.writeText(text);
+      setResult({ ...snapshot, copied: true });
     } catch {
-      setResult({ text: note, copied: false });
+      setResult({ ...snapshot, copied: false });
     }
   }
   return <div className="handoff">
-    <button className="outline" onClick={copy}><Copy/>{t.copy}</button>
+    <button className="outline" onClick={() => copy(clinicNote(props))}><Copy/>{t.copy}</button>
+    <button className="outline" title={t.familyHint}
+      onClick={() => copy(familyUpdate(props.state, Date.now(), lang))}>
+      <MessageSquare/>{t.copyFamily}
+    </button>
     <NurseCard {...props}/>
     {phone && /^\+?\d+$/.test(phone) &&
       <a href={"tel:" + phone}><Phone size={17}/>{t.call}</a>}
-    <span role="status">{result?.text === note && result.copied && t.copied}</span>
-    {result?.text === note && !result.copied && <label>
-      Clipboard unavailable. Select and copy the note below.
-      <textarea readOnly rows={7} value={note} onFocus={event => event.target.select()}/>
+    <span role="status">{current?.copied && t.copied}</span>
+    {current && !current.copied && <label>
+      {t.clipboardFallback}
+      <textarea readOnly rows={7} value={current.text} onFocus={event => event.target.select()}/>
     </label>}
   </div>;
 }

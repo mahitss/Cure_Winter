@@ -24,7 +24,7 @@ export default function Overview({ state, update, logs, recent, alert, openLog, 
 }) {
   const { t, lang } = useLanguage();
   const { profile, checklist } = state;
-  const visit = profile.nextVisitDate && visitCountdown(profile.nextVisitDate, new Date(now));
+  const visit = profile.nextVisitDate && visitCountdown(profile.nextVisitDate, new Date(now), lang);
   const done = checklist.filter(item => item.checked).length;
   const check = lastCheck(logs, now, lang);
   const stats = [

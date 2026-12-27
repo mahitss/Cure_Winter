@@ -1,3 +1,4 @@
+import { appendAction, careActions } from "../../lib/familyUpdate";
 import { useLanguage } from "../layout/Language";
 import VoiceEntry from "./VoiceEntry";
 import { useState } from "react";
@@ -12,7 +13,7 @@ const starters = [
 ] as const;
 
 export default function Log({ state, update, logs }: Care & { logs: LogEntry[] }) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const [notes, setNotes] = useState("");
   const [error, setError] = useState("");
   const { profile } = state;
@@ -107,6 +108,16 @@ export default function Log({ state, update, logs }: Care & { logs: LogEntry[] }
         <label>{t.notes} <span className="counter">{notes.length}/500</span>
           <textarea rows={2} maxLength={500} value={notes} onChange={event => setNotes(event.target.value)}/>
         </label>
+        <fieldset className="careActions">
+          <legend>{t.actionGroup}</legend>
+          <div>
+            {careActions.map(action => <button type="button" key={action}
+              disabled={appendAction(notes, action, lang) === notes}
+              onClick={() => setNotes(current => appendAction(current, action, lang))}>
+              {t[action]}
+            </button>)}
+          </div>
+        </fieldset>
         {error && <p role="alert">{error}</p>}
         <button className="primary" disabled={Boolean(stale)}><Plus/>{t.add}</button>
         {draft && <button type="button" className="link" onClick={() => {

@@ -4,6 +4,10 @@ export const languageKey = "frostshield_lang_v1";
 export type Language = "en" | "hi";
 
 const en = {
+  copyFamily: "Copy Family Update", family: "Family update", familyHint: "Copy for WhatsApp or SMS",
+  clipboardFallback: "Clipboard unavailable. Select and copy the text below.",
+  actionGroup: "Add to notes", warmFluids: "Warm fluids", rested: "Rested",
+  rechecked: "Re-checked temp", contacted: "Contacted care team",
   hours72: "72 Hours", days7: "7 Days", range: "Summary Range",
   last72: "Last 72 Hours", last7: "Last 7 Days", allTime: "All history",
   scopeEmpty: "No entries in this range.", scopeNoTemp: "No temperature readings in this range.",
@@ -215,6 +219,10 @@ const en = {
 };
 
 const hi: typeof en = {
+  copyFamily: "परिवार के लिए अपडेट कॉपी करें", family: "परिवार के लिए अपडेट", familyHint: "WhatsApp या SMS के लिए कॉपी करें",
+  clipboardFallback: "क्लिपबोर्ड उपलब्ध नहीं है। नीचे का पाठ चुनकर कॉपी करें।",
+  actionGroup: "नोट्स में जोड़ें", warmFluids: "गर्म पेय लिया", rested: "आराम किया",
+  rechecked: "तापमान फिर जाँचा", contacted: "देखभाल टीम से संपर्क किया",
   hours72: "72 घंटे", days7: "7 दिन", range: "सारांश की अवधि",
   last72: "पिछले 72 घंटे", last7: "पिछले 7 दिन", allTime: "पूरा रिकॉर्ड",
   scopeEmpty: "इस अवधि में कोई प्रविष्टि नहीं है।", scopeNoTemp: "इस अवधि में तापमान की कोई रीडिंग नहीं है।",

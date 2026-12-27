@@ -13,6 +13,35 @@ test.beforeEach(async ({ page }) => {
   await expect(page.getByText("Demo Data", { exact: true })).toBeVisible();
 });
 
+test("Quick Log previews before saving and completes a sustained elevation", async ({ page }, testInfo) => {
+  if (testInfo.project.name === "desktop-1440") await page.setViewportSize({ width: 1280, height: 800 });
+  await tab(page, "Symptom & Fever Log").click();
+  const quick = page.getByRole("textbox", { name: "Quick Log" });
+  const save = page.getByRole("button", { name: "Add Entry" });
+  const stored = () => page.evaluate(() => localStorage.getItem("frostshield_state_v1"));
+  await quick.fill("100F 45m ago");
+  await quick.press("Enter");
+  await expect(page.getByText("Showing 3 of 3 entries")).toBeVisible();
+  await save.click();
+  await expect(page.getByText("Showing 4 of 4 entries")).toBeVisible();
+  const before = await stored();
+  await quick.fill("102.1 fever, chills 30m ago");
+  await page.getByRole("button", { name: "Parse", exact: true }).click();
+  await expect(page.getByLabel("Temperature (°F)")).toHaveValue("102.1");
+  await expect(page.getByRole("checkbox", { name: "Chills" })).toBeChecked();
+  await expect(page.getByText("Parsed: 102.1°F · chills · 30m ago — review & save")).toBeVisible();
+  expect(await stored()).toBe(before);
+  await fits(page);
+  await save.click();
+  await expect(page.getByText("Showing 5 of 5 entries")).toBeVisible();
+  await expect(page.getByRole("table")).toContainText("102.1°F");
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("frostshield_state_v1")!).logs[0].timestamp);
+  expect(Math.abs(Date.now() - Date.parse(saved) - 1800000)).toBeLessThan(60000);
+  await tab(page, "Overview").click();
+  await expect(page.getByRole("group", { name: "Pattern Insight" })).toContainText("Sustained elevation");
+  await fits(page);
+});
+
 test("trend, threshold lines and clipboard work on overview and summary", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-write", "clipboard-read"]);
   for (const view of ["Overview", "Clinic Summary"]) {
@@ -124,6 +153,10 @@ test("keyboard navigates tabs and shows focus on buttons, inputs and checkboxes"
   await expect(log).toHaveAttribute("aria-selected", "true");
   await expect(page.getByRole("tabpanel")).toHaveAttribute("id", (await log.getAttribute("aria-controls"))!);
   await press("Tab");
+  await press("Tab");
+  await focusRing(page.getByRole("textbox", { name: "Quick Log" }));
+  await press("Tab");
+  await focusRing(page.getByRole("button", { name: "Parse", exact: true }));
   await press("Tab");
   await focusRing(page.getByRole("spinbutton", { name: /Temperature/ }));
   await press("Tab");

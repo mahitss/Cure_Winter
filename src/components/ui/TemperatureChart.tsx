@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ChartLine } from "lucide-react";
 import type { LogEntry, TemperatureUnit } from "../../lib/schemas";
 import { evaluateTriage, toCelsius, toFahrenheit } from "../../lib/triage";
+import { patternInsights } from "../../lib/patterns";
 import { label, time } from "./care";
 
 function Plot({ logs, unit }: { logs: LogEntry[]; unit: TemperatureUnit }) {
@@ -84,7 +85,13 @@ function Plot({ logs, unit }: { logs: LogEntry[]; unit: TemperatureUnit }) {
 }
 
 export default function TemperatureChart({ logs, unit }: { logs: LogEntry[]; unit: TemperatureUnit }) {
+  const insights = patternInsights(logs);
   return <section className="trend">
+    {insights.length > 0 && <div className="patterns" aria-label="Pattern Insight" role="group">
+      {insights.map(insight => <p key={insight.id}>
+        <strong>Pattern Insight · {insight.title}</strong> {insight.detail}
+      </p>)}
+    </div>}
     <div className="panelHead"><h3><ChartLine/>Temperature Trend</h3><small>Last 24 hours</small></div>
     <Plot logs={logs} unit={unit}/>
   </section>;

@@ -8,16 +8,14 @@ FrostShield helps caregivers record symptoms and temperatures during winter, kee
 
 ## Try the demo
 
-1. Open **Overview**. The Demo Data badge identifies fictional records for cycle day 8. Review the Watch alert and open the care profile editor to change units.
-2. Use **Symptom & Fever Log** to add a fictional entry. Try 100.4°F and Shortness of breath to see the configured Urgent banner. Refresh to check that the entry persists.
+1. Open [FrostShield](https://frostshield-delta.vercel.app/) in a fresh browser profile. On **Overview**, switch from **Watch (Default)** to **Urgent Spike** for a fictional 101.6°F reading with chills. Hover or tab through chart points. Pattern insights describe sustained elevation, rebounds, gaps and declines independently of the alert rules.
+2. Select **Preview Handoff** to inspect the read-only snapshot and locally generated QR. Close the preview, then open **Symptom & Fever Log**. Type `101.8 fever, chills 20m ago` into Quick Log and choose **Parse**, or use **Speak entry** where supported. Check the fields before selecting **Add Entry**.
 3. Open **Winter Safety Checklist**. Add a task, check it off and review progress.
 4. Open **Clinic Summary** to review the profile, 24-hour alerts, readings, symptoms and unfinished tasks. **Print / Save as PDF** opens the browser print dialog. Notes are omitted. Long records can span pages.
 
 **Clear Data** removes the current record and saves a blank personal profile with unchecked default tasks. **Reset Demo** replaces the record with fresh samples. Both require confirmation. Use fictional information for evaluation.
 
 ## Daily checklist and history filters
-
-M001.8 · **PENDING REVIEW**
 
 - **Quick Start** appears on the demo Overview. Jump directly to the log, checklist or summary. Dismissing it lasts across views until the page reloads or you reset the demo.
 - **Winter Safety Checklist** uses the device's local calendar. At midnight, or on reopening the app, the previous recorded date and completion count appear above the tasks. All tasks, including custom items, start unchecked for the new day. Only one previous summary is kept. Skipped dates are not filled in.
@@ -35,6 +33,10 @@ M001.8 · **PENDING REVIEW**
 The worker fetches the home page from the network first and falls back to the cached shell. It caches the public manifest, icons and static JavaScript and CSS, separately from personal records. Offline use depends on the browser retaining site data. Browser cleanup or eviction can remove the cached app or records. Keep a private backup. Older v1 backups work without questions or a visit date.
 
 ## Caregiver handoff and backups
+
+In **Clinic Summary**, add an optional shift handover of up to 200 characters. Check the note and saved questions for identifying details, then select **Create encrypted link**. The note lives in the draft and encrypted snapshot, outside the saved record. Editing it removes the displayed link but cannot invalidate previously shared copies.
+
+Scan the inline SVG using a trusted device or use **Copy link**. QR encoding runs entirely in the browser. Links beyond the QR byte limit still support copying. The recipient sees the previous 24 hours relative to the snapshot time. The demo scenario switcher is absent in personal mode.
 
 - **Temperature Trend** on Overview and Clinic Summary plots readings from the last 24 hours in the profile unit. Dashed lines identify Watch at 99.5°F / 37.5°C and Urgent at 100.4°F / 38.0°C. Display values round to one decimal. The original readings determine alerts.
 - **Copy Note for Oncology Team** copies cycle day, current status, latest recorded temperature with timestamp, symptoms reported over 24 hours and a disclaimer. The latest reading may predate that window. The note excludes names, phone numbers and free-text notes. If clipboard access fails, select the read-only preview to copy manually. Copying does not send a message.
@@ -55,6 +57,8 @@ npm run dev
 Open [localhost:3000](http://localhost:3000). No account, environment variables, database or API keys are required.
 
 ## Verify a release candidate
+
+M001.17 production at `b94cb07` shipped with 172 local checks (108 Vitest and 64 Playwright). The M001.18 QR sizing and mask-selection candidate on `feat/m001-18-qr-scan-docs` passed 173 checks (109 Vitest and 64 Playwright). See the [release report](docs/RELEASE_REPORT.md) for scan evidence and deployment scope.
 
 Stop the development server before building. Install the Playwright Chromium binary once per browser revision if it is missing.
 
@@ -78,7 +82,7 @@ GitHub Actions runs a single Node 22 job on pushes and pull requests targeting `
 - `src/lib/triage.ts` evaluates recent entries locally. It compares the original readings before rounding for display. There is no account system or cloud synchronization.
 - **Speak entry** starts browser speech recognition only on request. The browser may send audio to its speech provider. Review the draft before saving. Typed Quick Log works offline.
 - **Winter comfort** sends coordinates rounded to two decimal places to [Open-Meteo](https://open-meteo.com/) only after you request weather. Enter city coordinates to avoid sharing your device location. FrostShield caches the last outdoor reading and fetch time separately from records. Clearing site data removes this cache. The reading can be stale or from a different city.
-- **Encrypted caregiver link** uses Web Crypto AES-256-GCM in a secure context. The URL fragment contains both the encrypted snapshot and its key. Anyone with the complete link can read it or create a replacement. Verify the sender and snapshot time separately. Avoid public channels, URL shorteners and shared browser history. Links cannot be revoked. Anonymization omits profile name and phone, but free-text questions can still identify people. Check them first. Notes, checklist items and weather are excluded. Large snapshots require a printed summary instead. Opening a snapshot does not import it into local records.
+- **Encrypted caregiver link** uses Web Crypto AES-256-GCM in a secure context. The URL fragment contains both the encrypted snapshot and its key. Anyone with the complete link or QR can read it or create a replacement. Verify the sender and snapshot time separately. Avoid public channels, URL shorteners and shared browser history. Links cannot be revoked. Anonymization omits profile name and phone, but questions and shift notes can still identify people. Log notes, checklist items and weather are excluded. Large snapshots require a printed summary instead. Opening a snapshot does not import it into local records.
 - Browser localStorage is **unencrypted** and shared within the same browser profile and origin. Changing devices, browsers, ports or domains does not transfer records. Clearing site data can erase them. Avoid shared devices and protect exported PDFs separately.
 - If a save fails, keep the tab open and use **Retry save** after restoring storage access. Unsaved changes may disappear on reload.
 

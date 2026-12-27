@@ -1,7 +1,14 @@
 import { expect, it } from "vitest";
-import { qrMatrix } from "./qr";
+import { qrLayout, qrMatrix, quietZone } from "./qr";
 import { createHandoff, openHandoff } from "./handoffLink";
 import { createSeededState } from "./storage";
+
+it("keeps four white modules per edge and integer sizing at fractional widths", () => {
+  expect(quietZone).toBe(4);
+  expect(qrLayout(97, 820)).toEqual({ size: 105, pixels: 525 });
+  expect(qrLayout(97, 329.75)).toEqual({ size: 105, pixels: 315 });
+  expect(qrLayout(177, 184.9).pixels).toBe(0);
+});
 
 it("selects byte-mode versions and refuses oversized UTF-8 without truncation", () => {
   expect(qrMatrix("A".repeat(17))).toHaveLength(21);

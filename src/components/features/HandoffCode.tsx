@@ -1,18 +1,26 @@
-import { useMemo, useState } from "react";
-import { qrMatrix } from "../../lib/qr";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { qrLayout, qrMatrix, quietZone } from "../../lib/qr";
 
 export default function HandoffCode({ link }: { link: string }) {
   const [message, setMessage] = useState("");
+  const container = useRef<HTMLDivElement>(null);
+  const [available, setAvailable] = useState(0);
+  useLayoutEffect(() => {
+    const element = container.current!;
+    const observer = new ResizeObserver(([entry]) => setAvailable(entry.contentRect.width));
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
   const code = useMemo(() => {
     const matrix = qrMatrix(link);
     if (!matrix) return null;
-    // Include the four-module quiet zone inside the white SVG.
     const path = matrix.map((row, y) => row.map((bit, x) =>
       bit ? "M" + x + " " + y + "h1v1h-1z" : "").join("")).join("");
-    return { path, size: matrix.length + 8 };
+    return { path, modules: matrix.length };
   }, [link]);
 
-  return <div className="handoffCode">
+  const { size, pixels } = qrLayout(code?.modules ?? 0, available);
+  return <div className="handoffCode" ref={container}>
     <input readOnly aria-label="Encrypted caregiver link" value={link} onFocus={e => e.target.select()}/>
     <button className="link" onClick={async () => {
       try {
@@ -23,13 +31,15 @@ export default function HandoffCode({ link }: { link: string }) {
       }
     }}>Copy link</button>
     {message && <small role="status">{message}</small>}
-    {code ? <>
+    {code && pixels ? <>
       <svg role="img" aria-label="Encrypted handoff QR code" shapeRendering="crispEdges"
-        width={code.size * 4} height={code.size * 4} viewBox={[-4, -4, code.size, code.size].join(" ")}>
-        <rect x="-4" y="-4" width={code.size} height={code.size} fill="white"/>
-        <path d={code.path} fill="black"/>
+        width={pixels} height={pixels} viewBox={[-quietZone, -quietZone, size, size].join(" ")}
+        style={{ maxWidth: "none" }}>
+        <rect x={-quietZone} y={-quietZone} width={size} height={size} fill="#ffffff"/>
+        <path d={code.path} fill="#000000"/>
       </svg>
       <small>Anyone who scans this code can read the snapshot. Share privately.</small>
-    </> : <p>Link too long for QR — use Copy Link</p>}
+    </> : !code ? <p>Link too long for QR — use Copy Link</p> :
+      available > 0 && <p>Not enough space for QR — use Copy Link</p>}
   </div>;
 }

@@ -1,5 +1,30 @@
 # FrostShield engineering ledger
 
+## M001.18 · 2026-12-27 · PENDING REVIEW
+
+Based on clean tracked main `b94cb07`. Branch `feat/m001-18-qr-scan-docs` keeps the existing four-module quiet zone and crispEdges, sets explicit white and black fills, and chooses whole CSS pixels per module from the container width. The encoder scores possible finder-like crosses when choosing among eight valid masks. An extra Vitest case covers fractional widths and the quiet zone. README and the release report now distinguish the production and candidate builds.
+
+**Scan method.** In Chromium at 1440×900 and 390×844 (device scale 1), select Urgent Spike. Open Preview Handoff, capture the SVG element as a PNG, and compare OpenCV 5.0.0 QRCodeDetector.detectAndDecode output to the entire link field. Close and reopen for fresh encryption on every attempt. Use fictional records. Never upload QR images or print the key to logs.
+
+**Observations.** Intermediate builds reached 5/5 desktop and 4/5 mobile, then 4/5 and 3/5. The revised mask scoring produced 5/5 desktop and 5/5 mobile in a consecutive local browser run, with 789-character links and no external requests. Production remains at M001.17. This sample does not establish universal scan reliability. In a separate stress test with 60 synthetic 97-module matrices, OpenCV decoded 54/60 at three pixels per module and 53/60 at five. Keep Copy link available and verify physical cameras before submission.
+
+**Final local production build.** Lint, TypeScript, 109 Vitest tests, Next.js build and 64 Playwright tests passed (173 total). A second run against the production build on port 3184 decoded 5/5 desktop and 5/5 mobile links exactly. Both used 93-module matrices plus four white modules on every edge. The 505px desktop and 303px mobile SVGs used five and three CSS pixels per module respectively. No external requests occurred.
+
+## M001.17 · 2026-12-27 · DEPLOYED
+
+Fast-forwarded main from af3ba68 to b94cb07. [Hosted CI 52077611557](https://github.com/mahitss/Cure_Winter/actions/runs/52077611557) passed in 40 seconds. Vercel Hobby deployment `dpl_75uJdNy2S5DBXcyycsaJ5BJydsDq` was READY after a 12.056-second build stage. The homepage, PNG, manifest and service worker returned 200. Both Chromium viewport checks showed working demo scenarios and zero overflow or browser errors. The preview made zero network requests. Desktop screenshot decoding reached 3/5, motivating M001.18.
+
+## M001.15–M001.16 · 2026-12-27 · SHIPPED IN M001.17
+
+- `9facc55` added optional browser voice drafts, a read-only AES-256-GCM snapshot viewer and opt-in Open-Meteo weather. Local tests passed 104 Vitest and 60 Playwright cases. Voice and weather used mocks.
+- `b94cb07` added inline QR generation, Watch and Urgent Spike scenarios, Preview Handoff and optional 200-character shift notes. Local tests passed 108 Vitest and 64 Playwright cases. The complete QR carries the key and should be treated as a private record.
+
+## M001.10–M001.14 · 2026-12-27 · RELEASE HISTORY
+
+- M001.10 deployed f4c69c3 after [CI 52067784462](https://github.com/mahitss/Cure_Winter/actions/runs/52067784462). Certification commit 12adb87 passed [CI 52068098740](https://github.com/mahitss/Cure_Winter/actions/runs/52068098740).
+- M001.11 (5f78e79) tightened Overview and integrated the note action. M001.12 (44b7246) added responsive two-column layouts, document framing and keyboard chart inspection. Both passed 124 local tests.
+- M001.13 (008fe95) added pattern insights and typed Quick Log with review before save. All 153 local tests passed. M001.14 reconciled PR #1 and deployed af3ba68 with the same application tree after [CI 52075153151](https://github.com/mahitss/Cure_Winter/actions/runs/52075153151).
+
 ## M001.9 · 2026-12-26 · PENDING REVIEW
 
 **Scope.** Branched feat/m001-9-hardening-sync from clean 129cd2e621ffb824fd0bce72b01b98e3a5dd6d5f. Updated Companion, OfflineStatus, storage parsing, the service worker, layout metadata and CSS. Added tests/storage-sync.test.ts and tests/e2e/sync.spec.ts. Dependencies, schemas, triage and the v1 storage key are unchanged.

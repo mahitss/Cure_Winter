@@ -1,3 +1,12 @@
+export const quietZone = 4;
+
+// Never squeeze a module into a fractional CSS pixel with max-width.
+export function qrLayout(modules: number, available: number) {
+  const size = modules + 2 * quietZone;
+  const scale = Math.min(5, Math.floor(available / size));
+  return { size, pixels: Math.max(0, scale) * size };
+}
+
 // QR Model 2, byte mode, error correction L. ISO/IEC 18004 block parameters
 // indexed by version: block count, parity bytes per block, total data bytes.
 const layouts = [
@@ -65,9 +74,37 @@ function header(value: number, width: number, polynomial: number) {
   return (value << width) | remainder;
 }
 
-function penalty(matrix: number[][]) {
+// Prefer masks without accidental finder-like crosses in the data area.
+// A scanner searches horizontally for a 1:1:3:1:1 run and checks it vertically.
+function finderPenalty(matrix: number[][]) {
+  const rows = matrix.map(row => "0" + row.join("") + "0");
+  const columns = matrix.map((_, i) => "0" + matrix.map(row => row[i]).join("") + "0");
   const n = matrix.length;
   let score = 0;
+  for (const [y, row] of rows.entries()) {
+    // Check for a dark core and light ring. Allow a one-module deviation
+    // in the surrounding runs, as occurs when a scanner resamples the SVG.
+    for (const match of row.matchAll(/(?=0(1{1,2}0{1,2}1{2,5}0{1,2}1{1,2})0)/g)) {
+      const runs = match[1].match(/1+|0+/g)!;
+      const length = match[1].length;
+      const error = runs.reduce((sum, run, i) =>
+        sum + Math.abs(run.length / length - (i === 2 ? 3 : 1) / 7), 0);
+      if (error > 0.23) continue;
+      const center = match.index + length / 2;
+      const x = Math.floor(center);
+      if ((y < 8 && (x < 8 || x >= n - 8)) || (y >= n - 8 && x < 8)) continue;
+      for (let column = Math.ceil(center) - 1; column <= x; column++) {
+        const line = columns[column];
+        if (line.slice(y - 3, y + 6) === "010111010") score += error < 0.2 ? 10000 : 1500;
+      }
+    }
+  }
+  return score;
+}
+
+function penalty(matrix: number[][]) {
+  const n = matrix.length;
+  let score = finderPenalty(matrix);
   let dark = 0;
   for (let y = 0; y < n; y++) {
     for (let x = 0; x < n; x++) {

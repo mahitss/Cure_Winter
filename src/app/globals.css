@@ -132,6 +132,29 @@ progress::-webkit-progress-value { background:var(--teal); border-radius:10px }
 .sharing { border-top:var(--line); margin-top:20px }
 .sharing label { display:flex; gap:8px; align-items:center }
 .sharing input { min-width:0 }
+.sharing .shiftField { display:block }
+.shiftField textarea { display:block }
+.shiftNote p { white-space:pre-wrap }
+.handoffCode { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:8px; padding-block:8px }
+.handoffCode input { min-width:0 }
+.handoffCode :is(svg,small,p) { grid-column:1/-1; justify-self:center }
+.handoffCode svg { max-width:100%; height:auto }
+.demoStrip { display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:13px; margin-bottom:8px }
+.demoStrip > strong { margin-right:8px; color:var(--color-copy) }
+.demoStrip > button { min-height:32px; font-size:13px; border-radius:8px; padding-inline:10px }
+.demoStrip > button[aria-pressed] { border:var(--line) }
+.demoStrip > button[aria-pressed=true] { color:var(--teal); background:var(--color-ice); border-color:#b8e2e4 }
+.demoStrip > .link { margin-left:auto }
+.demoStrip dialog {
+  width:min(820px,94vw); max-height:90dvh; margin:auto; border-radius:12px;
+  background:white; color:var(--color-ink); padding:0 12px 16px; font-size:15px;
+}
+.demoStrip dialog::backdrop { background:#142c4666 }
+.demoStrip dialog > button { position:sticky; top:0; width:100%; background:white; z-index:1; justify-content:end }
+@media(max-width:760px) {
+  .demoStrip > strong { width:100% }
+  .demoStrip > button { min-height:40px; font-size:12px; padding-inline:6px }
+}
 .weather small:empty { display:none }
 .patterns { display:grid; gap:6px; padding:12px 16px; border-bottom:var(--line); color:#475569; background:#f8fafc; font-size:13px }
 .patterns strong { color:var(--color-ink); margin-right:6px }

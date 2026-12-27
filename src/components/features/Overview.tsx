@@ -1,3 +1,4 @@
+import DemoStrip from "./DemoStrip";
 import Weather from "./Weather";
 import { ArrowRight, CalendarDays, ClipboardCheck, NotebookText, Thermometer, UserRound } from "lucide-react";
 import type { LogEntry } from "../../lib/schemas";
@@ -31,6 +32,7 @@ export default function Overview({ state, update, logs, recent, alert, openLog, 
   ] as const;
 
   return <>
+    {state.seeded && <DemoStrip state={state} update={update}/>}
     {guide && <QuickStart actions={guide} openLog={openLog}/>}
     <Alert result={alert}>
       <Handoff state={state} recent={recent} alert={alert}/>

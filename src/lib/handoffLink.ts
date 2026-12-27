@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { LogEntrySchema, QuestionsSchema, TemperatureUnitSchema, type FrostShieldState } from "./schemas";
 
+const shiftSchema = z.string().max(200).trim();
 const snapshotSchema = z.strictObject({
   version: z.literal(1),
   at: z.iso.datetime(),
@@ -9,6 +10,7 @@ const snapshotSchema = z.strictObject({
   name: z.string().optional(),
   phone: z.string().optional(),
   questions: QuestionsSchema,
+  shiftNote: shiftSchema.optional(),
   logs: z.array(LogEntrySchema).max(100),
 });
 export type Snapshot = z.infer<typeof snapshotSchema>;
@@ -24,23 +26,25 @@ function decode(text: string) {
   return bytes;
 }
 
-export async function createHandoff(state: FrostShieldState, anonymous: boolean, now = Date.now()) {
+export async function createHandoff(state: FrostShieldState, anonymous: boolean, now = Date.now(), shiftNote = "") {
   const { patientFirstName: name, oncologyTeamPhone: phone, tempUnitPreference: unit } = state.profile;
   const logs = state.logs.filter(entry => {
     const age = now - Date.parse(entry.timestamp);
     return age >= 0 && age <= 86400000;
   }).sort((a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp));
   if (logs.length > 100) throw new RangeError(oversized);
-  const questions = (state.questions ?? []).map(question => {
+  function sanitize(question: string) {
     if (!anonymous) return question;
     let clean = question;
     for (const field of [name, phone]) {
       if (field) clean = clean.replace(new RegExp(field.replace(/[.*+?^$()|[\]\\]/g, "\\$&"), "gi"), "…");
     }
     return clean.replace(/\+?\d[\d ().-]{5,}\d/g, "…");
-  });
+  }
+  const questions = (state.questions ?? []).map(sanitize);
+  const note = sanitize(shiftSchema.parse(shiftNote));
   const data = snapshotSchema.parse({
-    version: 1, at: new Date(now).toISOString(), demo: state.seeded, unit, questions,
+    version: 1, at: new Date(now).toISOString(), demo: state.seeded, unit, questions, shiftNote: note || undefined,
     ...(anonymous ? {} : { name, phone }),
     logs: logs.map(({ timestamp, temperature, unit, symptoms }, i) =>
       ({ id: String(i), timestamp, temperature, unit, symptoms })),

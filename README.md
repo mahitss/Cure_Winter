@@ -6,6 +6,10 @@ FrostShield helps caregivers record symptoms and temperatures during winter, kee
 
 > **Informational only — not a medical diagnosis.** Contact your oncology team for clinical advice. The alert rules have not been clinically validated. A Normal result means no configured rule fired in the last 24 hours. It cannot establish that someone is well.
 
+**M001.27 live on `main`** · [04739aa](https://github.com/mahitss/Cure_Winter/commit/04739aaf20a78b29ceb901981de877fea04f7360) · [CI #52144148088](https://github.com/mahitss/Cure_Winter/actions/runs/52144148088) · Vercel `dpl_CZVFpouCMmEkomDMz5EzcWTFFRc7` · **207/207 local tests passed** (125 Vitest and 82 Playwright).
+
+[Live demo](https://frostshield-delta.vercel.app/) · [2:45 walkthrough and Devpost kit](docs/DEMO_SCRIPT.md) · [Screenshot gallery](docs/screenshots/)
+
 ## Try the demo
 
 1. Open [FrostShield](https://frostshield-delta.vercel.app/) in a fresh browser profile. On **Overview**, switch from **Watch (Default)** to **Urgent Spike** for a fictional 101.6°F reading with chills. Hover or tab through chart points. Pattern insights describe sustained elevation, rebounds, gaps and declines independently of the alert rules.
@@ -15,12 +19,15 @@ FrostShield helps caregivers record symptoms and temperatures during winter, kee
 
 **Clear Data** removes the current record and saves a blank personal profile with unchecked default tasks. **Reset Demo** replaces the record with fresh samples. Both require confirmation. Use fictional information for evaluation.
 
-## M001.24 review branch
+## Check-ins and clinic history
 
 - **Latest Temperature** shows time since the last temperature reading in English or Hindi. A gentle highlight appears after more than eight hours. It is informational and does not change the alert.
 - **Clinic Summary** starts at **72 Hours** each time you open the tab. Use **7 Days** or **All** to expand the table and temperature chart. The printed heading shows the range. The buttons disappear in print. Long histories can span multiple pages. The alert and encrypted snapshot keep their 24-hour windows. CSV and JSON exports retain the complete record.
 
 ## Caregiver controls
+
+- **Copy Family Update** on Overview and Clinic Summary copies a localized message for WhatsApp or SMS. It omits names, phone numbers, private notes and questions. Review the remaining health information before sharing. The app sends nothing automatically.
+- Use **Add to notes** to record warm fluids, rest, a temperature recheck or contact with the care team. Review the draft before saving.
 
 - Select **A** or **A+** for standard or 115% text. The browser stores this preference under `frostshield_scale_v1`.
 - Open **Show Nurse Card** from Overview or Clinic Summary to show the current alert, cycle day, latest temperature and timestamp, symptoms from the past 24 hours, team phone and first three questions. Close with Escape or **Close**.
@@ -73,9 +80,7 @@ Open [localhost:3000](http://localhost:3000). No account, environment variables,
 
 ## Verify a release candidate
 
-**Production M001.23** is [0a16104](https://github.com/mahitss/Cure_Winter/commit/0a161043933ddf64b530d96d3bdf6a5a7b16baa1). [Hosted CI 52139710050](https://github.com/mahitss/Cure_Winter/actions/runs/52139710050) passed. M001.22 had 189 local checks (113 Vitest and 76 Playwright).
-
-**M001.24 candidate** on `feat/m001-24-pulse-scope-docs` adds the elapsed badge and summary ranges. All 197 local checks passed (119 Vitest and 78 Playwright). Lint, TypeScript and the production build exited successfully. The branch is pending review and has not been deployed. See the [release report](docs/RELEASE_REPORT.md).
+See the [release report](docs/RELEASE_REPORT.md) for M001.27 production evidence and the limits of the browser tests.
 
 Stop the development server before building. Install the Playwright Chromium binary once per browser revision if it is missing.
 

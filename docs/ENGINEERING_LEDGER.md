@@ -1,16 +1,26 @@
 # FrostShield engineering ledger
 
-## M001.26 · 2026-12-27 · PENDING REVIEW
+## M001.28 · 2026-12-27 · Submission pack · PENDING REVIEW
 
-**M001.26 · PENDING REVIEW** on `feat/m001-26-family-update-actions`. Copy Family Update prepares English or Hindi text for WhatsApp or SMS in Overview and Clinic Summary. The message includes the 24-hour alert, latest temperature and elapsed time, recent symptoms, cycle day and visit countdown where available, and a non-diagnostic disclaimer. It omits names, phone numbers, free-text notes and questions. Clipboard text still contains sensitive information. Review it and verify the recipient before sending. FrostShield sends no messages. If copying fails, select the text manually.
+M001.28 adds the [timed demo, Devpost abstract and judge Q&A](DEMO_SCRIPT.md) and [six production screenshots](screenshots/). Fresh Chromium sessions used only demo data. Each capture measured zero horizontal overflow. The first three desktop shots used 90%, 80% and 80% rendering scales to fit the content. The QR and mobile captures used 100%. OpenCV decoded the production snapshot URL from the QR PNG, and the generated link opened a read-only demo with 101.6°F. The QR is public and contains fictional data. No new application build or deployment was made.
+
+## M001.27 · 2026-12-27 · Production
+
+**M001.27 live on `main`** · [04739aa](https://github.com/mahitss/Cure_Winter/commit/04739aaf20a78b29ceb901981de877fea04f7360) · [CI #52144148088](https://github.com/mahitss/Cure_Winter/actions/runs/52144148088) · Vercel `dpl_CZVFpouCMmEkomDMz5EzcWTFFRc7` · **207/207 local tests passed** (125 Vitest and 82 Playwright).
+
+The hosted quality job passed in 39 seconds. Vercel reached READY after a 15.731-second build. Desktop and mobile Chromium checked both languages and both text scales. Family updates copied from Overview and Clinic Summary omitted the synthetic name, phone, notes and questions. All four action chips edited the draft without saving. No horizontal overflow, console errors, runtime errors or failed requests were observed.
+
+## M001.26 · 2026-12-27 · Released in M001.27
+
+Developed on `feat/m001-26-family-update-actions`. Copy Family Update prepares English or Hindi text for WhatsApp or SMS in Overview and Clinic Summary. The message includes the 24-hour alert, latest temperature and elapsed time, recent symptoms, cycle day and visit countdown where available, and a non-diagnostic disclaimer. It omits names, phone numbers, free-text notes and questions. Clipboard text still contains sensitive information. Review it and verify the recipient before sending. FrostShield sends no messages. If copying fails, select the text manually.
 
 Four optional action chips append localized text to the draft notes. They preserve existing notes, skip duplicate actions and respect the 500-character limit. Only Add Entry saves the draft.
 
-M001.26 local verification passed lint, strict TypeScript, production build and 207 tests (125 Vitest and 82 Playwright). Chromium verified clipboard content and fallback, unsaved note edits and zero horizontal overflow in English and Hindi at both text scales on 1440×900 and 390×844. No hosted deployment for this candidate.
+M001.26 local verification passed lint, strict TypeScript, production build and 207 tests (125 Vitest and 82 Playwright). Chromium verified clipboard content and fallback, unsaved note edits and zero horizontal overflow in English and Hindi at both text scales on 1440×900 and 390×844.
 
 ## M001.25 · 2026-12-27 · Production
 
-**M001.25 live on `main`** at [a0ac3c1](https://github.com/mahitss/Cure_Winter/commit/a0ac3c15fe4f0be5c306751f11df3a46913fb47c). [CI #52141885112](https://github.com/mahitss/Cure_Winter/actions/runs/52141885112) passed the quality job in 37 seconds. Vercel deployment `dpl_2wKqX81mZK1Y5fgJMNWjpcbkCU4d` reached READY after a 15.796-second build.
+**M001.25 previous release** at [a0ac3c1](https://github.com/mahitss/Cure_Winter/commit/a0ac3c15fe4f0be5c306751f11df3a46913fb47c). [CI #52141885112](https://github.com/mahitss/Cure_Winter/actions/runs/52141885112) passed the quality job in 37 seconds. Vercel deployment `dpl_2wKqX81mZK1Y5fgJMNWjpcbkCU4d` reached READY after a 15.796-second build.
 
 M001.25 live Chromium checks covered EN and हिन्दी at A and A+ on both viewports. With synthetic history, the chart and table each showed 4, 5, 6 and 4 entries when switching from 72 Hours to 7 Days to All and back. The elapsed badge was localized and the 24-hour alert stayed unchanged.
 

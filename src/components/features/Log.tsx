@@ -1,3 +1,4 @@
+import VoiceEntry from "./VoiceEntry";
 import { useState } from "react";
 import { Plus } from "lucide-react";
 import { LogEntrySchema, SymptomTagSchema, TemperatureUnitSchema, type LogEntry } from "../../lib/schemas";
@@ -20,17 +21,22 @@ export default function Log({ state, update, logs }: Care & { logs: LogEntry[] }
     draft.notes && "notes", draft.when,
   ].filter(Boolean).join(" · ");
 
+  function parse(source: string) {
+    setText(source);
+    const result = parseQuickLog(source);
+    setParseError(!result);
+    if (!result) return;
+    setDraft({ ...result, source });
+    setNotes(result.notes);
+    setError("");
+  }
+
   return <div className="logGrid">
     <section className="panel entryCard">
       <div className="panelHead"><h3><Plus/>New Entry</h3></div>
       <form className="quickLog" onSubmit={event => {
         event.preventDefault();
-        const result = parseQuickLog(text);
-        setParseError(!result);
-        if (!result) return;
-        setDraft({ ...result, source: text });
-        setNotes(result.notes);
-        setError("");
+        parse(text);
       }}>
         <input aria-label="Quick Log" placeholder="e.g. 101.8 fever, chills and cough 20m ago"
           maxLength={500} value={text} onChange={event => {
@@ -38,6 +44,7 @@ export default function Log({ state, update, logs }: Care & { logs: LogEntry[] }
             setParseError(false);
           }}/>
         <button className="outline">Parse</button>
+        <VoiceEntry onText={parse}/>
         {parseError && <p role="alert">Check the text or enter one reading manually.</p>}
         {draft && <p role="status">{stale ? "Text changed. Parse again or discard the draft." :
           "Parsed: " + summary + " — review & save"}</p>}

@@ -1,3 +1,4 @@
+import Weather from "./Weather";
 import { ArrowRight, CalendarDays, ClipboardCheck, NotebookText, Thermometer, UserRound } from "lucide-react";
 import type { LogEntry } from "../../lib/schemas";
 import type { TriageResult } from "../../lib/triage";
@@ -55,6 +56,7 @@ export default function Overview({ state, update, logs, recent, alert, openLog, 
         </div>
         <Records logs={logs.slice(0, 4)} unit={profile.tempUnitPreference}/>
       </section>
+      <Weather/>
       </div>
       <section className="panel">
         <div className="panelHead"><h3><UserRound/>Care Profile</h3></div>

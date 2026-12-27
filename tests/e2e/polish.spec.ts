@@ -158,6 +158,11 @@ test("keyboard navigates tabs and shows focus on buttons, inputs and checkboxes"
   await press("Tab");
   await focusRing(page.getByRole("button", { name: "Parse", exact: true }));
   await press("Tab");
+  const mic = page.getByRole("button", { name: "Speak entry" });
+  if (await mic.isEnabled()) {
+    await focusRing(mic);
+    await press("Tab");
+  }
   await focusRing(page.getByRole("spinbutton", { name: /Temperature/ }));
   await press("Tab");
   await press("Tab");

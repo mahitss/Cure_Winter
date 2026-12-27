@@ -1,3 +1,4 @@
+import ShareLink from "./ShareLink";
 import type { FrostShieldState, LogEntry } from "../../lib/schemas";
 import type { TriageResult } from "../../lib/triage";
 import Alert from "../ui/Alert";
@@ -33,5 +34,6 @@ export default function Summary({ state, recent, alert, date, update }: {
     <h3>Incomplete winter safety items</h3>
     {pending.length ? <ul>{pending.map(item => <li key={item.id}>{item.label}</li>)}</ul> : <p>None outstanding.</p>}
     <Questions questions={state.questions} update={update}/>
+    {update && <ShareLink key={state.updatedAt} state={state}/>}
   </article>;
 }

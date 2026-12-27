@@ -1,11 +1,11 @@
 import { Info, Shield, Snowflake } from "lucide-react";
-import Companion from "../components/layout/Companion";
+import Entry from "../components/layout/Entry";
 import OfflineStatus from "../components/layout/OfflineStatus";
 
 export default function Home() {
   return (
     <>
-      <Companion brand={
+      <Entry brand={
         <div className="brand">
           <span className="logo" aria-hidden="true">
             <Shield size={46} fill="currentColor" strokeWidth={1.5} />

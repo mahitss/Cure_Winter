@@ -1,3 +1,4 @@
+import { useLanguage } from "../layout/Language";
 import { useEffect, useRef, useState } from "react";
 import { Mic, Square } from "lucide-react";
 
@@ -12,6 +13,7 @@ interface Recognition {
 type Engine = new () => Recognition;
 
 export default function VoiceEntry({ onText }: { onText: (text: string) => void }) {
+  const { t } = useLanguage();
   const browser = window as Window & { SpeechRecognition?: Engine; webkitSpeechRecognition?: Engine };
   const Speech = browser.SpeechRecognition ?? browser.webkitSpeechRecognition;
   const active = useRef<Recognition | null>(null);
@@ -41,10 +43,10 @@ export default function VoiceEntry({ onText }: { onText: (text: string) => void 
         if (active.current !== recognition) return;
         const text = event.results[0]?.[0]?.transcript.trim();
         if (text && text.length <= 500) onText(text);
-        else setError("Try a shorter entry or type instead.");
+        else setError(t.shorter);
       };
       recognition.onerror = () => {
-        if (active.current === recognition) setError("Voice unavailable. Check microphone permission or type instead.");
+        if (active.current === recognition) setError(t.micError);
         recognition.onend();
       };
       recognition.onend = () => {
@@ -57,17 +59,17 @@ export default function VoiceEntry({ onText }: { onText: (text: string) => void 
     } catch {
       active.current = null;
       setListening(false);
-      setError("Voice unavailable. Type your entry instead.");
+      setError(t.voiceError);
     }
   }
 
   return <>
     <button type="button" className="icon" disabled={!Speech} onClick={toggle}
-      aria-label={listening ? "Stop listening" : "Speak entry"}
-      title={Speech ? "Speak entry" : "Speech recognition unavailable in this browser"}>
+      aria-label={listening ? t.stop : t.speak}
+      title={Speech ? t.speak : t.unsupported}>
       {listening ? <Square/> : <Mic/>}
     </button>
-    <small role="status">{error || (listening ? "Listening… Speak now." : Speech
-      ? "Your browser may send audio to its speech service." : "Voice unavailable here. Type instead.")}</small>
+    <small role="status">{error || (listening ? t.listening : Speech
+      ? t.voicePrivacy : t.typeInstead)}</small>
   </>;
 }

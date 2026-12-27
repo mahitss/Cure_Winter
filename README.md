@@ -17,7 +17,7 @@ FrostShield helps caregivers record symptoms and temperatures during winter, kee
 
 ## Caregiver controls
 
-- Choose **EN** or **हिन्दी** in the header. Navigation, alert guidance, the disclaimer, Quick Start and common actions switch languages. The preference uses `frostshield_lang_v1` separately from patient backups. Some forms, symptom tags and exports remain in English. User-entered text stays as written.
+- Choose **EN** or **हिन्दी** in the header. Navigation, alert guidance, the disclaimer, Quick Start and common actions switch languages. The preference uses `frostshield_lang_v1` separately from patient backups. Symptom chips, checklist categories, forms and backup controls use the selected language. Quick Log understands English. CSV headers and JSON keys stay unchanged. User-entered text stays as written.
 - In Demo mode, open **Simulate Alert** to explore hypothetical temperatures and symptoms. Try 101.5°F, then include two earlier samples to see sustained elevation. Only the simulator uses these samples. The separate Watch and Urgent Spike buttons replace demo readings.
 - **Export Reminders (.ics)** in Care Profile or the visit card downloads a calendar file offline. Import it once into a private calendar. It requests 08:00 and 20:00 local temperature checks over 14 days starting tomorrow, plus a date-only clinic appointment if saved. Check notification settings in the receiving app. Editing FrostShield does not update imported events.
 

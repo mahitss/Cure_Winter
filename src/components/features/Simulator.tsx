@@ -3,7 +3,6 @@ import { SlidersHorizontal } from "lucide-react";
 import type { SymptomTag } from "../../lib/schemas";
 import { simulateAlert } from "../../lib/simulation";
 import { useLanguage } from "../layout/Language";
-import { label } from "../ui/care";
 import Alert from "../ui/Alert";
 
 const options = ["chills", "cough", "shortness_of_breath"] as const;
@@ -26,10 +25,10 @@ export default function Simulator() {
           onChange={event => setTemperature(event.target.valueAsNumber)}/>
       </label>
       <div className="chips">
-        {options.map(tag => <label key={tag} lang="en">
+        {options.map(tag => <label key={tag}>
           <input type="checkbox" checked={symptoms.includes(tag)} onChange={event => {
             setSymptoms(event.target.checked ? [...symptoms, tag] : symptoms.filter(value => value !== tag));
-          }}/>{label(tag)}
+          }}/>{t[tag]}
         </label>)}
       </div>
       <label><input type="checkbox" checked={pattern} onChange={event => setPattern(event.target.checked)}/> {t.history}</label>

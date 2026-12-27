@@ -39,13 +39,13 @@ export default function DemoStrip({ state, update }: Care) {
     }
   }
 
-  return <section className="demoStrip" aria-label="Demo scenarios">
+  return <section className="demoStrip" aria-label={t.scenarios}>
     <strong>{t.mode}</strong>
     <button aria-pressed={!spike} onClick={() => select(false)}>{t.defaultWatch}</button>
     <button aria-pressed={spike} onClick={() => select(true)}>{t.spike}</button>
     <button className="link" onClick={preview}>{t.preview}</button>
     <Simulator/>
-    {error && <small role="alert">Preview unavailable. Check browser encryption support or try a smaller demo.</small>}
+    {error && <small role="alert">{t.previewError}</small>}
     <dialog ref={dialog} aria-label={t.preview} onClose={() => setHash("")}>
       <button className="link" onClick={() => dialog.current?.close()}>{t.close}</button>
       {hash && <>

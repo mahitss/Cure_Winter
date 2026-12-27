@@ -30,7 +30,7 @@ export default function Overview({ state, update, logs, recent, alert, openLog, 
     [CalendarDays, t.cycle, profile.cycleDay ?? "—", t.current],
     [Thermometer, t.latest, reading(latest, profile.tempUnitPreference),
       latest ? new Date(latest.timestamp).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : t.missing],
-    [ClipboardCheck, t.safety, done + "/" + checklist.length, <progress key="done" aria-label="Checklist completion" value={done} max={checklist.length || 1}/>],
+    [ClipboardCheck, t.safety, done + "/" + checklist.length, <progress key="done" aria-label={t.completion} value={done} max={checklist.length || 1}/>],
     [NotebookText, t.recent, recent.length, t.last],
   ] as const;
 
@@ -45,7 +45,7 @@ export default function Overview({ state, update, logs, recent, alert, openLog, 
       <time dateTime={profile.nextVisitDate}>{visit}</time>
       <Reminders date={profile.nextVisitDate}/>
     </div>}
-    <section className="metrics" aria-label="Quick statistics">
+    <section className="metrics" aria-label={t.stats}>
       {stats.map(([Icon, title, value, detail]) => <div className="panel metric" key={title}>
         <p><Icon size={14}/>{title}</p>
         <strong>{value}</strong>

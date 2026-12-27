@@ -3,25 +3,27 @@ import { useState } from "react";
 import { ChartLine } from "lucide-react";
 import type { LogEntry, TemperatureUnit } from "../../lib/schemas";
 import { evaluateTriage, toCelsius, toFahrenheit } from "../../lib/triage";
+import { hindiInsight } from "../../lib/i18n";
 import { patternInsights } from "../../lib/patterns";
-import { label, time } from "./care";
+import { time } from "./care";
 
 function Plot({ logs, unit }: { logs: LogEntry[]; unit: TemperatureUnit }) {
+  const { t } = useLanguage();
   const [hovered, setHovered] = useState<string>();
   const [focused, setFocused] = useState<string>();
   const convert = unit === "F" ? toFahrenheit : toCelsius;
   const points = logs.flatMap(log => log.temperature === undefined ? [] : [{
     id: log.id,
-    level: label(evaluateTriage([log], 24, Date.parse(log.timestamp)).level),
+    level: t[evaluateTriage([log], 24, Date.parse(log.timestamp)).level],
     time: Date.parse(log.timestamp),
     label: time(log.timestamp),
     value: convert(log.temperature, log.unit),
   }]).sort((a, b) => a.time - b.time);
   const first = points[0];
   const last = points[points.length - 1];
-  if (!first) return <p className="empty">No readings in the last 24 hours. Log a temperature to start a trend.</p>;
+  if (!first) return <p className="empty">{t.emptyChart}</p>;
   if (points.length === 1) return <p className="empty">
-    {first.value.toFixed(1)}°{unit} at {first.label}. Add another reading to see a trend.
+    {first.value.toFixed(1)}°{unit}{t.atTime}{first.label}. {t.more}
   </p>;
 
   const watch = unit === "F" ? 99.5 : 37.5;
@@ -40,7 +42,7 @@ function Plot({ logs, unit }: { logs: LogEntry[]; unit: TemperatureUnit }) {
     y: y(p.value),
   }));
   const path = coords.map(p => p.x + "," + p.y).join(" ");
-  const describe = (p: typeof first) => p.value.toFixed(1) + "°" + unit + " at " + p.label;
+  const describe = (p: typeof first) => p.value.toFixed(1) + "°" + unit + t.atTime + p.label;
   const selected = coords.find(point => point.id === (hovered ?? focused));
   return <div className="plot">
     <div className="readingStrip">
@@ -48,11 +50,11 @@ function Plot({ logs, unit }: { logs: LogEntry[]; unit: TemperatureUnit }) {
         <span>{selected.label}</span>
         <strong>{selected.value.toFixed(1)}°{unit}</strong>
         <span>{selected.level}</span>
-      </> : "Hover or focus a point to inspect a reading"}
+      </> : t.inspect}
     </div>
     <div className="legend">
-      <span>Watch {watch.toFixed(1)}°{unit}</span>
-      <span>Urgent {urgent.toFixed(1)}°{unit}</span>
+      <span>{t.watch} {watch.toFixed(1)}°{unit}</span>
+      <span>{t.urgent} {urgent.toFixed(1)}°{unit}</span>
     </div>
     <svg width="100%" height="156" role="img" aria-label={
       `Temperature trend over the last 24 hours. ${points.length} readings from ${describe(first)} to ${describe(last)}. Watch ${watch}°${unit}, urgent ${urgent}°${unit}.`
@@ -86,12 +88,12 @@ function Plot({ logs, unit }: { logs: LogEntry[]; unit: TemperatureUnit }) {
 }
 
 export default function TemperatureChart({ logs, unit }: { logs: LogEntry[]; unit: TemperatureUnit }) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const insights = patternInsights(logs);
   return <section className="trend">
-    {insights.length > 0 && <div className="patterns" aria-label="Pattern Insight" role="group">
-      {insights.map(insight => <p key={insight.id}>
-        <strong>Pattern Insight · {insight.title}</strong> {insight.detail}
+    {insights.length > 0 && <div className="patterns" aria-label={t.pattern} role="group">
+      {insights.map(item => lang === "hi" ? hindiInsight(item) : item).map(insight => <p key={insight.id}>
+        <strong>{t.pattern} · {insight.title}</strong> {insight.detail}
       </p>)}
     </div>}
     <div className="panelHead"><h3><ChartLine/>{t.trend}</h3><small>{t.last}</small></div>

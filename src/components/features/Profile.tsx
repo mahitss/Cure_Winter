@@ -17,16 +17,16 @@ export default function Profile({ state: { profile, seeded }, update, restore, v
   if (!editing) return <>
     <button className="link edit" onClick={() => edit(true)}><Pencil/>{t.edit}</button>
     <dl>
-      <dt>First name</dt><dd>{profile.patientFirstName || "Anonymous"}</dd>
-      <dt>Cycle day</dt><dd>{profile.cycleDay ?? "—"}</dd>
-      <dt>{t.visit}</dt><dd>{visit ?? "Not set"}</dd>
-      <dt>Oncology team</dt><dd>{profile.oncologyTeamPhone || "Not set"}</dd>
-      <dt>Temperature unit</dt><dd>°{profile.tempUnitPreference}</dd>
+      <dt>{t.firstName}</dt><dd>{profile.patientFirstName || t.anonymous}</dd>
+      <dt>{t.cycleDay}</dt><dd>{profile.cycleDay ?? "—"}</dd>
+      <dt>{t.visit}</dt><dd>{visit ?? t.unset}</dd>
+      <dt>{t.team}</dt><dd>{profile.oncologyTeamPhone || t.unset}</dd>
+      <dt>{t.unit}</dt><dd>°{profile.tempUnitPreference}</dd>
     </dl>
     <div className="calendarExport"><Reminders date={profile.nextVisitDate}/><small>{t.schedule}</small></div>
   </>;
   if (personal) return <div className="pad">
-    <p>Start a personal profile? This removes demo entries and questions and resets the checklist.</p>
+    <p>{t.startPrompt}</p>
     {error && <p role="alert">{error}</p>}
     <div className="actions">
       <button onClick={() => { setPersonal(undefined); edit(false); setError(""); }}>{t.cancel}</button>
@@ -36,8 +36,8 @@ export default function Profile({ state: { profile, seeded }, update, restore, v
           ...fresh, profile: personal, seeded: false, logs: [],
           checklist: fresh.checklist.map(item => ({ ...item, checked: false })),
         });
-        if (!saved) setError("Could not save profile. The previous record is unchanged.");
-      }}>Start personal record</button>
+        if (!saved) setError(t.profileError);
+      }}>{t.startRecord}</button>
     </div>
   </div>;
   return <form className="pad" onSubmit={event => {
@@ -52,10 +52,10 @@ export default function Profile({ state: { profile, seeded }, update, restore, v
       updatedAt: new Date().toISOString(),
     });
     if (!parsed.success) return setError(parsed.error.issues[0].path[0] === "nextVisitDate"
-      ? "Enter a valid clinic visit date." : "Use a positive whole number for cycle day.");
+      ? t.visitError : t.dayError);
     const phone = parsed.data.oncologyTeamPhone;
     if (phone && !/^\+?\d+$/.test(phone.replace(/[\s().-]/g, ""))) {
-      return setError("Enter a phone number with digits and an optional leading +.");
+      return setError(t.phoneError);
     }
     if (seeded && (parsed.data.patientFirstName || phone)) {
       setError("");
@@ -64,12 +64,12 @@ export default function Profile({ state: { profile, seeded }, update, restore, v
     update({ profile: parsed.data });
     edit(false);
   }}>
-    {seeded && <p>Adding a name or phone number starts a personal record after confirmation.</p>}
-    <label>First name<input name="name" defaultValue={profile.patientFirstName} maxLength={60}/></label>
-    <label>Cycle day<input name="day" type="number" step="any" defaultValue={profile.cycleDay}/></label>
-    <label>Next Clinic Visit (optional)<input name="visit" type="date" defaultValue={profile.nextVisitDate}/></label>
-    <label>Oncology team phone<input name="phone" type="tel" defaultValue={profile.oncologyTeamPhone} maxLength={40}/></label>
-    <label>Temperature unit<select name="unit" defaultValue={profile.tempUnitPreference}>
+    {seeded && <p>{t.personal}</p>}
+    <label>{t.firstName}<input name="name" defaultValue={profile.patientFirstName} maxLength={60}/></label>
+    <label>{t.cycleDay}<input name="day" type="number" step="any" defaultValue={profile.cycleDay}/></label>
+    <label>{t.visitOptional}<input name="visit" type="date" defaultValue={profile.nextVisitDate}/></label>
+    <label>{t.phone}<input name="phone" type="tel" defaultValue={profile.oncologyTeamPhone} maxLength={40}/></label>
+    <label>{t.unit}<select name="unit" defaultValue={profile.tempUnitPreference}>
       <option value="F">°F</option><option value="C">°C</option>
     </select></label>
     {error && <p role="alert">{error}</p>}

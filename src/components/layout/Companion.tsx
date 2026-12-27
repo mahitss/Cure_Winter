@@ -231,29 +231,29 @@ export default function Companion({ brand }: { brand: ReactNode }) {
         <Icon/><span className="wide">{t[name]}</span><span className="small">{t[short]}</span>
       </button>)}
     </div></nav>
-      {synced && <p className="syncNotice wrap" role="status">Synced update from another tab</p>}
+      {synced && <p className="syncNotice wrap" role="status">{t.synced}</p>}
       {conflict ? <div role="alert" className="warning wrap">
-        <span>Another tab saved changes. This tab has unsaved edits. Choose which record to keep.</span>
+        <span>{t.conflict}</span>
         <button onClick={() => {
           const saved = readStoredState();
           if (saved) acceptUpdate(saved);
-          else setConflictError("The saved record is no longer available.");
-        }}>Use saved record</button>
+          else setConflictError(t.gone);
+        }}>{t.savedRecord}</button>
         <button onClick={() => {
           if (state && saveState(state)) apply(state, true);
-          else setConflictError("Could not save. Check available browser storage and try again.");
-        }}>Replace with this tab</button>
+          else setConflictError(t.storageError);
+        }}>{t.useTab}</button>
         {conflictError && <span>{conflictError}</span>}
       </div> : failed && <div role="alert" className="warning wrap">
-        <span>Save failed. Changes may be lost on reload and older data may remain.</span>
-        <button onClick={() => update({})}>Retry save</button>
+        <span>{t.saveFailed}</span>
+        <button onClick={() => update({})}>{t.retry}</button>
       </div>}
     </div>
     <main className="wrap" key={revision}>
       {tabs.map(([name], index) => <div key={name} role="tabpanel" id={"panel-" + index}
         aria-labelledby={"tab-" + index} hidden={view !== name} tabIndex={0}>
       {view === name && <>
-      {!state ? <p role="status">Loading local records…</p> : <>
+      {!state ? <p role="status">{t.loading}</p> : <>
         <div className="heading">
           <div><h2>{view === "Overview" ? t.today : t[view]}</h2><p>{date}</p></div>
           {view === "Overview" && <div className="actions">

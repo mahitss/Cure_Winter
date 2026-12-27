@@ -3,7 +3,7 @@ import VoiceEntry from "./VoiceEntry";
 import { useState } from "react";
 import { Plus } from "lucide-react";
 import { LogEntrySchema, SymptomTagSchema, TemperatureUnitSchema, type LogEntry } from "../../lib/schemas";
-import { label, newId, type Care } from "../ui/care";
+import { newId, type Care } from "../ui/care";
 import { parseQuickLog, type QuickDraft } from "../../lib/quickLog";
 import LogHistory from "./LogHistory";
 
@@ -19,8 +19,8 @@ export default function Log({ state, update, logs }: Care & { logs: LogEntry[] }
   const unit = draft?.unit ?? profile.tempUnitPreference;
   const summary = draft && [
     draft.temperature !== undefined && draft.temperature + "°" + unit,
-    draft.symptoms.map(tag => tag.replaceAll("_", " ")).join(", "),
-    draft.notes && "notes", draft.when,
+    draft.symptoms.map(tag => t[tag].toLowerCase()).join(", "),
+    draft.notes && t.notes.toLowerCase(), draft.when,
   ].filter(Boolean).join(" · ");
 
   function parse(source: string) {
@@ -35,21 +35,21 @@ export default function Log({ state, update, logs }: Care & { logs: LogEntry[] }
 
   return <div className="logGrid">
     <section className="panel entryCard">
-      <div className="panelHead"><h3><Plus/>New Entry</h3></div>
+      <div className="panelHead"><h3><Plus/>{t.newEntry}</h3></div>
       <form className="quickLog" onSubmit={event => {
         event.preventDefault();
         parse(text);
       }}>
-        <input aria-label="Quick Log" placeholder="e.g. 101.8 fever, chills and cough 20m ago"
+        <input aria-label={t.quickLog} placeholder={t.example}
           maxLength={500} value={text} onChange={event => {
             setText(event.target.value);
             setParseError(false);
           }}/>
         <button className="outline">{t.parse}</button>
         <VoiceEntry onText={parse}/>
-        {parseError && <p role="alert">Check the text or enter one reading manually.</p>}
-        {draft && <p role="status">{stale ? "Text changed. Parse again or discard the draft." :
-          "Parsed: " + summary + " — review & save"}</p>}
+        {parseError && <p role="alert">{t.parseError}</p>}
+        {draft && <p role="status">{stale ? t.stale :
+          t.parsed + summary + t.reviewSave}</p>}
       </form>
       <form className="pad" key={draft?.timestamp ?? "manual"} onSubmit={event => {
         event.preventDefault();
@@ -64,11 +64,11 @@ export default function Log({ state, update, logs }: Care & { logs: LogEntry[] }
         });
         if (!parsed.success) {
           const issue = parsed.error.issues[0];
-          return setError(issue.path[0] === "cycleDay" ? "Cycle day must be a positive whole number." : issue.message);
+          return setError(issue.path[0] === "cycleDay" ? t.cycleError : issue.path[0] === "temperature" ? t.tempError : issue.message);
         }
         const entry = parsed.data;
         if (entry.temperature === undefined && !entry.symptoms.length && !entry.notes) {
-          return setError("Add a temperature, symptom or note.");
+          return setError(t.emptyError);
         }
         update({ logs: [entry, ...logs] });
         form.reset();
@@ -79,22 +79,22 @@ export default function Log({ state, update, logs }: Care & { logs: LogEntry[] }
         setError("");
         window.scrollTo(0, 0);
       }}>
-        {state.seeded && <p>Entries here are for the demo. Select Clear Data to start a personal log.</p>}
+        {state.seeded && <p>{t.demoLog}</p>}
         <div className="fields">
-          <label>Temperature (°{unit})<input key={unit} defaultValue={draft?.temperature} type="number" name="temperature" step="any" placeholder="Optional"/></label>
+          <label>{t.tempLabel} (°{unit})<input key={unit} defaultValue={draft?.temperature} type="number" name="temperature" step="any" placeholder={t.optional}/></label>
           <div className="actions">{TemperatureUnitSchema.options.map(u =>
             <button type="button" key={u} aria-pressed={unit === u} className="outline"
               onClick={() => draft ? setDraft({ ...draft, unit: u }) : update({ profile: { ...profile, tempUnitPreference: u, updatedAt: new Date().toISOString() } })}>
               °{u}
             </button>)}</div>
         </div>
-        <fieldset><legend>Symptoms</legend><div className="chips">
+        <fieldset><legend>{t.symptoms}</legend><div className="chips">
           {SymptomTagSchema.options.map(tag => <label key={tag}>
-            <input type="checkbox" name="symptoms" value={tag} defaultChecked={draft?.symptoms.includes(tag)}/>{label(tag)}
+            <input type="checkbox" name="symptoms" value={tag} defaultChecked={draft?.symptoms.includes(tag)}/>{t[tag]}
           </label>)}
         </div></fieldset>
-        <label>Cycle day<input name="day" type="number" step="any" defaultValue={profile.cycleDay} placeholder="Optional"/></label>
-        <label>Notes <span className="counter">{notes.length}/500</span>
+        <label>{t.cycleDay}<input name="day" type="number" step="any" defaultValue={profile.cycleDay} placeholder={t.optional}/></label>
+        <label>{t.notes} <span className="counter">{notes.length}/500</span>
           <textarea rows={2} maxLength={500} value={notes} onChange={event => setNotes(event.target.value)}/>
         </label>
         {error && <p role="alert">{error}</p>}
@@ -105,7 +105,7 @@ export default function Log({ state, update, logs }: Care & { logs: LogEntry[] }
           setError("");
           setText("");
           setParseError(false);
-        }}>Discard parsed entry</button>}
+        }}>{t.discard}</button>}
       </form>
     </section>
     <LogHistory logs={logs} unit={unit}

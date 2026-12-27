@@ -71,3 +71,33 @@ test("profile and visit reminder downloads work offline", async ({ page, context
   expect(await download()).toContain("DTSTART;VALUE=DATE:20270115");
   await fits(page);
 });
+
+test("Hindi chips, categories and forms preserve exported records", async ({ page }) => {
+  await page.goto("/");
+  const download = async (name: string) => {
+    const pending = page.waitForEvent("download");
+    await page.getByRole("button", { name, exact: true }).click();
+    return readFile(await (await pending).path(), "utf8");
+  };
+  const backup = await download("Export Backup");
+  await page.getByRole("tab", { name: "Symptom & Fever Log" }).click();
+  const csv = await download("Export CSV · All entries");
+  await page.getByRole("button", { name: "हिन्दी" }).click();
+  await expect(page.locator(".chips label")).toHaveText([
+    "ठंड लगना", "खाँसी", "साँस फूलना", "थकान", "मुँह में छाले",
+    "ठंड के प्रति संवेदनशीलता", "मतली", "भ्रम", "रक्तस्राव", "दर्द",
+  ]);
+  expect(await download("CSV निर्यात · सभी प्रविष्टियाँ")).toBe(csv);
+  await fits(page);
+  await page.getByRole("tab", { name: "सर्दियों में सुरक्षा की सूची" }).click();
+  await expect(page.locator(".category legend")).toHaveText([
+    "साफ़-सफ़ाई", "हवा की गुणवत्ता", "आगंतुक", "ठंड से बचाव", "आपातकाल की तैयारी",
+  ]);
+  await fits(page);
+  await page.getByRole("tab", { name: "क्लिनिक सारांश" }).click();
+  await expect(page.getByRole("button", { name: "प्रश्न जोड़ें" })).toBeVisible();
+  await fits(page);
+  await page.getByRole("tab", { name: "अवलोकन" }).click();
+  expect(await download("बैकअप निर्यात करें")).toBe(backup);
+  await fits(page);
+});

@@ -1,3 +1,4 @@
+import { useLanguage } from "../layout/Language";
 import { useEffect, useRef, useState } from "react";
 import { CloudSun } from "lucide-react";
 import { cachedWeather, comfortReminders, weatherSchema } from "../../lib/weather";
@@ -10,6 +11,7 @@ function readCache() {
 }
 
 export default function Weather() {
+  const { t } = useLanguage();
   const [weather, setWeather] = useState(readCache);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -41,34 +43,34 @@ export default function Weather() {
       setWeather(next);
       try { localStorage.setItem(cacheKey, JSON.stringify(next)); } catch { /* Session only. */ }
     } catch {
-      if (!controller.signal.aborted) setMessage("Offline or weather unavailable. Try city coordinates or retry later.");
+      if (!controller.signal.aborted) setMessage(t.offline);
     } finally {
       if (!controller.signal.aborted) setBusy(false);
     }
   }
 
   return <section className="panel weather">
-    <h3><CloudSun/>Winter comfort</h3>
+    <h3><CloudSun/>{t.comfort}</h3>
     {weather && <>
-      <strong>{weather.temperature_2m}°C · {weather.relative_humidity_2m}% outdoor humidity</strong>
-      <small>Last fetched {new Date(weather.fetched).toLocaleString()} · May be outdated</small>
-      {comfortReminders(weather.temperature_2m, weather.relative_humidity_2m).map(tip => <p key={tip}>{tip}</p>)}
+      <strong>{weather.temperature_2m}°C · {weather.relative_humidity_2m}% {t.humidity}</strong>
+      <small>{t.fetchTime} {new Date(weather.fetched).toLocaleString()} · {t.old}</small>
+      {comfortReminders(weather.temperature_2m, weather.relative_humidity_2m).map(tip => <p key={tip}>{tip === "Cold outdoors. Pack gloves and a scarf for comfort." ? t.coldTip : tip === "Dry outdoors. Check indoor humidity before using a humidifier." ? t.dryTip : tip}</p>)}
     </>}
-    <p>Optional. Sends rounded coordinates to <a href="https://open-meteo.com/" rel="noreferrer">Open-Meteo</a>.
-      Only the reading and fetch time are saved. Comfort tips do not change alerts.</p>
-    <button className="outline" disabled={busy} onClick={() => load()}>Use my location</button>
+    <p>{t.weatherPrivacy} <a href="https://open-meteo.com/" rel="noreferrer">Open-Meteo</a>.
+      {t.weatherNote}</p>
+    <button className="outline" disabled={busy} onClick={() => load()}>{t.location}</button>
     <details>
-      <summary>Enter city coordinates</summary>
+      <summary>{t.coords}</summary>
       <form onSubmit={event => {
         event.preventDefault();
         const data = new FormData(event.currentTarget);
         void load([Number(data.get("lat")), Number(data.get("lon"))]);
       }}>
-        <label>Latitude<input name="lat" type="number" step="any" min="-90" max="90" required/></label>
-        <label>Longitude<input name="lon" type="number" step="any" min="-180" max="180" required/></label>
-        <button className="outline" disabled={busy}>Check weather</button>
+        <label>{t.lat}<input name="lat" type="number" step="any" min="-90" max="90" required/></label>
+        <label>{t.lon}<input name="lon" type="number" step="any" min="-180" max="180" required/></label>
+        <button className="outline" disabled={busy}>{t.weather}</button>
       </form>
     </details>
-    <small role="status">{busy ? "Checking weather…" : message}</small>
+    <small role="status">{busy ? t.fetching : message}</small>
   </section>;
 }

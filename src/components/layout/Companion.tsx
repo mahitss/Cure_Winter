@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage, LanguageSwitch } from "./Language";
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
 import {
   Activity, ClipboardCheck, FileText, FlaskConical, LayoutDashboard,
@@ -27,6 +28,7 @@ const tabs = [
 type View = typeof tabs[number][0];
 
 export default function Companion({ brand }: { brand: ReactNode }) {
+  const { t, lang } = useLanguage();
   const [state, setState] = useState<FrostShieldState>();
   const [now, setNow] = useState(0);
   const [view, setView] = useState<View>("Overview");
@@ -187,7 +189,7 @@ export default function Companion({ brand }: { brand: ReactNode }) {
   });
   const alert = evaluateTriage(logs, 24, now);
   const summary = view === "Clinic Summary";
-  const date = new Date(now).toLocaleDateString("en-US", {
+  const date = new Date(now).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-US", {
     weekday: "long", month: "long", day: "numeric", year: "numeric",
   });
 
@@ -196,21 +198,22 @@ export default function Companion({ brand }: { brand: ReactNode }) {
     <header>
       <div className="wrap toolbar">
         {brand}
-        {state?.seeded && <span className="badge"><FlaskConical size={15}/>Demo Data</span>}
+        {state?.seeded && <span className="badge"><FlaskConical size={15}/>{t.demo}</span>}
         {state && <div className="actions">
-          <button onClick={() => confirm("Reset Demo")}><RotateCcw/>Reset Demo</button>
-          <button onClick={() => confirm("Clear Data")}><Trash2/>Clear Data</button>
+          <button onClick={() => confirm("Reset Demo")}><RotateCcw/>{t.reset}</button>
+          <button onClick={() => confirm("Clear Data")}><Trash2/>{t.clear}</button>
+          <LanguageSwitch/>
         </div>}
       </div>
       {pending && <div className="wrap confirm" role="alert">
-        <span>{pending === "Reset Demo" ? "Replace all entries and profile details with demo data?" :
-          "Erase all saved details and start a blank personal record?"} This cannot be undone.</span>
-        <button onClick={() => confirm(null)}>Cancel</button>
-        <button className="danger" onClick={replaceData}>Confirm {pending}</button>
+        <span>{pending === "Reset Demo" ? t.resetPrompt :
+          t.clearPrompt}</span>
+        <button onClick={() => confirm(null)}>{t.cancel}</button>
+        <button className="danger" onClick={replaceData}>{pending === "Reset Demo" ? t.confirmReset : t.confirmClear}</button>
       </div>}
     </header>
-    <nav aria-label="Care screens"><div className="wrap" role="tablist" aria-label="Care screens">
-      {tabs.map(([name, short, Icon], index) => <button key={name} aria-label={name}
+    <nav aria-label={t.care}><div className="wrap" role="tablist" aria-label={t.care}>
+      {tabs.map(([name, short, Icon], index) => <button key={name} aria-label={t[name]}
         id={"tab-" + index} role="tab" aria-selected={view === name} aria-controls={"panel-" + index}
         tabIndex={view === name ? 0 : -1} onClick={() => go(name)}
         onKeyDown={event => {
@@ -225,7 +228,7 @@ export default function Companion({ brand }: { brand: ReactNode }) {
           go(tabs[target][0]);
           document.getElementById("tab-" + target)?.focus();
         }}>
-        <Icon/><span className="wide">{name}</span><span className="small">{short}</span>
+        <Icon/><span className="wide">{t[name]}</span><span className="small">{t[short]}</span>
       </button>)}
     </div></nav>
       {synced && <p className="syncNotice wrap" role="status">Synced update from another tab</p>}
@@ -252,12 +255,12 @@ export default function Companion({ brand }: { brand: ReactNode }) {
       {view === name && <>
       {!state ? <p role="status">Loading local records…</p> : <>
         <div className="heading">
-          <div><h2>{view === "Overview" ? "Today’s Overview" : view}</h2><p>{date}</p></div>
+          <div><h2>{view === "Overview" ? t.today : t[view]}</h2><p>{date}</p></div>
           {view === "Overview" && <div className="actions">
-            <button className="primary" onClick={() => go("Symptom & Fever Log")}><Plus/>Log Temperature/Symptom</button>
-            <button className="outline" onClick={() => go("Clinic Summary")}><Printer/>Print Clinic Summary</button>
+            <button className="primary" onClick={() => go("Symptom & Fever Log")}><Plus/>{t.log}</button>
+            <button className="outline" onClick={() => go("Clinic Summary")}><Printer/>{t.print}</button>
           </div>}
-          {summary && <button className="primary" onClick={() => window.print()}><Printer/>Print / Save as PDF</button>}
+          {summary && <button className="primary" onClick={() => window.print()}><Printer/>{t.pdf}</button>}
         </div>
         {view === "Overview" && <Overview state={state} update={update} alert={alert} restore={restore} now={now}
           logs={logs} recent={recent} openLog={() => go("Symptom & Fever Log")}

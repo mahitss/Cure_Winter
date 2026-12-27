@@ -37,9 +37,16 @@ h1 { font-size:25px; font-weight:740; letter-spacing:-.8px; line-height:1.18 }
 .brand p { font-size:13px; margin-top:2px }
 .badge { display:inline-flex; gap:6px; background:var(--color-ice); color:#075d68; border:1px solid #b8e2e4; padding:4px 10px; border-radius:22px; font-size:13px; font-weight:600 }
 .toolbar .actions { margin-left:auto }
-.toolbar button:last-child { color:#9c303c }
-.toolbar button:first-child { position:relative }
-.toolbar button:first-child::after { content:""; height:18px; border-right:var(--line); position:absolute; right:-5px }
+.toolbar .actions > button:nth-child(2) { color:#9c303c }
+.toolbar .actions > button:first-child { position:relative }
+.toolbar .actions > button:first-child::after { content:""; height:18px; border-right:var(--line); position:absolute; right:-5px }
+.language { display:flex; align-items:center; border:var(--line); border-radius:9px; padding:2px; background:#f8fafc }
+.language button { padding:0 8px; font-size:13px; min-height:34px; border-radius:6px }
+.language [aria-pressed=true] { background:var(--teal); color:white }
+.toolbar .actions { flex-wrap:wrap }
+.calendarExport { padding:0 18px 16px }
+.calendarExport small { line-height:1.5 }
+.reminders { text-align:left }
 .masthead { position:sticky; top:0; z-index:5; background:white; max-height:50svh; overflow:auto }
 html { scroll-padding-top:min(50svh, 245px) }
 nav { border-block:var(--line); background:white }
@@ -144,7 +151,14 @@ progress::-webkit-progress-value { background:var(--teal); border-radius:10px }
 .demoStrip > button { min-height:32px; font-size:13px; border-radius:8px; padding-inline:10px }
 .demoStrip > button[aria-pressed] { border:var(--line) }
 .demoStrip > button[aria-pressed=true] { color:var(--teal); background:var(--color-ice); border-color:#b8e2e4 }
-.demoStrip > .link { margin-left:auto }
+.demoStrip > .link:not([aria-expanded]) { margin-left:auto }
+.demoStrip > [aria-expanded=true] { background:var(--color-ice) }
+.simulator:not([hidden]) { display:grid; gap:12px; padding:16px; flex:1 0 100%; margin-top:6px }
+.simulator > strong { color:var(--teal); font-size:15px }
+.simulator input[type=range] { display:block; accent-color:var(--teal); padding:0; cursor:pointer }
+.simulator .chips { margin-top:0 }
+.simulator > label input[type=checkbox] { vertical-align:middle }
+.simulator .alert { display:block }
 .demoStrip dialog {
   width:min(820px,94vw); max-height:90dvh; margin:auto; border-radius:12px;
   background:white; color:var(--color-ink); padding:0 12px 16px; font-size:15px;
@@ -154,6 +168,11 @@ progress::-webkit-progress-value { background:var(--teal); border-radius:10px }
 @media(max-width:760px) {
   .demoStrip > strong { width:100% }
   .demoStrip > button { min-height:40px; font-size:12px; padding-inline:6px }
+  .demoStrip > button { flex:1 1 42% }
+  .toolbar .actions > button { font-size:12px; gap:4px }
+  .toolbar .actions { gap:6px }
+  .language button { min-width:36px }
+  .simulator:not([hidden]) { padding:12px }
 }
 .weather small:empty { display:none }
 .patterns { display:grid; gap:6px; padding:12px 16px; border-bottom:var(--line); color:#475569; background:#f8fafc; font-size:13px }

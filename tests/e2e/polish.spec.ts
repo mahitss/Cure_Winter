@@ -143,6 +143,10 @@ test("keyboard navigates tabs and shows focus on buttons, inputs and checkboxes"
   await focusRing(page.getByRole("button", { name: "Reset Demo" }));
   await press("Tab");
   await press("Tab");
+  await focusRing(page.getByRole("button", { name: "EN", exact: true }));
+  await press("Tab");
+  await focusRing(page.getByRole("button", { name: "हिन्दी" }));
+  await press("Tab");
   await focusRing(tab(page, "Overview"));
   await press("End");
   await focusRing(tab(page, "Clinic Summary"));

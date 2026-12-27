@@ -1,3 +1,4 @@
+import { useLanguage } from "../layout/Language";
 import { Copy, Phone } from "lucide-react";
 import { useState } from "react";
 import type { FrostShieldState, LogEntry } from "../../lib/schemas";
@@ -25,6 +26,7 @@ export function clinicNote({ state, recent, alert }: Props) {
 export default function Handoff(props: Props) {
   const note = clinicNote(props);
   const [result, setResult] = useState<{ text: string; copied: boolean }>();
+  const { t } = useLanguage();
   const phone = props.state.profile.oncologyTeamPhone?.replace(/[\s().-]/g, "");
   async function copy() {
     try {
@@ -35,10 +37,10 @@ export default function Handoff(props: Props) {
     }
   }
   return <div className="handoff">
-    <button className="outline" onClick={copy}><Copy/>Copy Note for Oncology Team</button>
+    <button className="outline" onClick={copy}><Copy/>{t.copy}</button>
     {phone && /^\+?\d+$/.test(phone) &&
-      <a href={"tel:" + phone}><Phone size={17}/>Call Oncology Team</a>}
-    <span role="status">{result?.text === note && result.copied && "Copied"}</span>
+      <a href={"tel:" + phone}><Phone size={17}/>{t.call}</a>}
+    <span role="status">{result?.text === note && result.copied && t.copied}</span>
     {result?.text === note && !result.copied && <label>
       Clipboard unavailable. Select and copy the note below.
       <textarea readOnly rows={7} value={note} onFocus={event => event.target.select()}/>

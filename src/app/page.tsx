@@ -1,10 +1,11 @@
+import { LanguageProvider, Disclaimer } from "../components/layout/Language";
 import { Info, Shield, Snowflake } from "lucide-react";
 import Entry from "../components/layout/Entry";
 import OfflineStatus from "../components/layout/OfflineStatus";
 
 export default function Home() {
   return (
-    <>
+    <LanguageProvider>
       <Entry brand={
         <div className="brand">
           <span className="logo" aria-hidden="true">
@@ -20,8 +21,8 @@ export default function Home() {
       } />
       <footer className="wrap">
         <OfflineStatus/>
-        <aside><Info size={17} /><span>Informational only — not a medical diagnosis; contact your oncology team for clinical advice</span></aside>
+        <aside><Info size={17} /><Disclaimer/></aside>
       </footer>
-    </>
+    </LanguageProvider>
   );
 }

@@ -1,21 +1,21 @@
+import { useLanguage } from "../layout/Language";
 import type { ReactNode } from "react";
 import { CircleAlert, Eye, Activity } from "lucide-react";
 import type { TriageResult } from "../../lib/triage";
-import { label } from "./care";
+import { hindiReason } from "../../lib/i18n";
 
 export default function Alert({ result, children }: { result: TriageResult; children?: ReactNode }) {
+  const { t, lang } = useLanguage();
   const { level, reasons, headline, actionGuidance } = result;
   const Icon = { watch: Eye, urgent: CircleAlert, normal: Activity }[level];
   return <section className={"alert " + level}>
     <div aria-live={level === "urgent" ? "assertive" : "polite"} aria-atomic="true">
       <div className="alertTitle">
-        <span><Icon size={18}/>{label(level)}</span>
-        <strong>{level === "normal"
-          ? "No configured alerts in the last 24h — keep monitoring symptoms and follow your oncology team's instructions."
-          : headline}</strong>
+        <span><Icon size={18}/>{t[level]}</span>
+        <strong>{level === "normal" || lang === "hi" ? t[`${level}Title`] : headline}</strong>
       </div>
-      {reasons.map(reason => <p key={reason}>{reason}</p>)}
-      <p>{actionGuidance}</p>
+      {reasons.map(reason => <p key={reason}>{lang === "hi" ? hindiReason(reason) : reason}</p>)}
+      <p>{lang === "en" ? actionGuidance : t[`${level}Action`]}</p>
     </div>
     {children}
   </section>;

@@ -1,3 +1,4 @@
+import { useLanguage } from "../layout/Language";
 import VoiceEntry from "./VoiceEntry";
 import { useState } from "react";
 import { Plus } from "lucide-react";
@@ -7,6 +8,7 @@ import { parseQuickLog, type QuickDraft } from "../../lib/quickLog";
 import LogHistory from "./LogHistory";
 
 export default function Log({ state, update, logs }: Care & { logs: LogEntry[] }) {
+  const { t } = useLanguage();
   const [notes, setNotes] = useState("");
   const [error, setError] = useState("");
   const { profile } = state;
@@ -43,7 +45,7 @@ export default function Log({ state, update, logs }: Care & { logs: LogEntry[] }
             setText(event.target.value);
             setParseError(false);
           }}/>
-        <button className="outline">Parse</button>
+        <button className="outline">{t.parse}</button>
         <VoiceEntry onText={parse}/>
         {parseError && <p role="alert">Check the text or enter one reading manually.</p>}
         {draft && <p role="status">{stale ? "Text changed. Parse again or discard the draft." :
@@ -96,7 +98,7 @@ export default function Log({ state, update, logs }: Care & { logs: LogEntry[] }
           <textarea rows={2} maxLength={500} value={notes} onChange={event => setNotes(event.target.value)}/>
         </label>
         {error && <p role="alert">{error}</p>}
-        <button className="primary" disabled={Boolean(stale)}><Plus/>Add Entry</button>
+        <button className="primary" disabled={Boolean(stale)}><Plus/>{t.add}</button>
         {draft && <button type="button" className="link" onClick={() => {
           setDraft(null);
           setNotes("");

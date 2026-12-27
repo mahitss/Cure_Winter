@@ -1,3 +1,4 @@
+import { useLanguage } from "../layout/Language";
 import { useState } from "react";
 import { ClipboardCheck, Droplets, Plus, ShieldPlus, Snowflake, Trash2, Users, Wind } from "lucide-react";
 import { ChecklistItemSchema } from "../../lib/schemas";
@@ -10,6 +11,7 @@ const icons = {
 };
 
 export default function Checklist({ state: { checklist, previousChecklistSummary: previous }, update }: Care) {
+  const { t } = useLanguage();
   const [error, setError] = useState(false);
   const done = checklist.filter(item => item.checked).length;
   return <div className="checkGrid">
@@ -53,7 +55,7 @@ export default function Checklist({ state: { checklist, previousChecklistSummary
         </select></label>
         <label>Item<input name="label" maxLength={120} required/></label>
         {error && <p role="alert">Enter a checklist item.</p>}
-        <button className="primary"><Plus/>Add Item</button>
+        <button className="primary"><Plus/>{t.addItem}</button>
       </form>
     </section>
   </div>;

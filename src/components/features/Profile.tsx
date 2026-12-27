@@ -1,4 +1,6 @@
+import { useLanguage } from "../layout/Language";
 import { useState } from "react";
+import Reminders from "../ui/Reminders";
 import { Pencil } from "lucide-react";
 import { CareProfileSchema, type CareProfile } from "../../lib/schemas";
 import { createSeededState } from "../../lib/storage";
@@ -8,24 +10,26 @@ export default function Profile({ state: { profile, seeded }, update, restore, v
   visit?: string;
   restore: (record: Care["state"]) => boolean;
 }) {
+  const { t } = useLanguage();
   const [personal, setPersonal] = useState<CareProfile>();
   const [editing, edit] = useState(false);
   const [error, setError] = useState("");
   if (!editing) return <>
-    <button className="link edit" onClick={() => edit(true)}><Pencil/>Edit</button>
+    <button className="link edit" onClick={() => edit(true)}><Pencil/>{t.edit}</button>
     <dl>
       <dt>First name</dt><dd>{profile.patientFirstName || "Anonymous"}</dd>
       <dt>Cycle day</dt><dd>{profile.cycleDay ?? "—"}</dd>
-      <dt>Next Clinic Visit</dt><dd>{visit ?? "Not set"}</dd>
+      <dt>{t.visit}</dt><dd>{visit ?? "Not set"}</dd>
       <dt>Oncology team</dt><dd>{profile.oncologyTeamPhone || "Not set"}</dd>
       <dt>Temperature unit</dt><dd>°{profile.tempUnitPreference}</dd>
     </dl>
+    <div className="calendarExport"><Reminders date={profile.nextVisitDate}/><small>{t.schedule}</small></div>
   </>;
   if (personal) return <div className="pad">
     <p>Start a personal profile? This removes demo entries and questions and resets the checklist.</p>
     {error && <p role="alert">{error}</p>}
     <div className="actions">
-      <button onClick={() => { setPersonal(undefined); edit(false); setError(""); }}>Cancel</button>
+      <button onClick={() => { setPersonal(undefined); edit(false); setError(""); }}>{t.cancel}</button>
       <button className="primary" onClick={() => {
         const fresh = createSeededState();
         const saved = restore({
@@ -69,7 +73,7 @@ export default function Profile({ state: { profile, seeded }, update, restore, v
       <option value="F">°F</option><option value="C">°C</option>
     </select></label>
     {error && <p role="alert">{error}</p>}
-    <div className="actions"><button className="primary">Save profile</button>
-      <button type="button" onClick={() => { edit(false); setError(""); }}>Cancel</button></div>
+    <div className="actions"><button className="primary">{t.save}</button>
+      <button type="button" onClick={() => { edit(false); setError(""); }}>{t.cancel}</button></div>
   </form>;
 }

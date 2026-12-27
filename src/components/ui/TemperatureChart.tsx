@@ -1,3 +1,4 @@
+import { useLanguage } from "../layout/Language";
 import { useState } from "react";
 import { ChartLine } from "lucide-react";
 import type { LogEntry, TemperatureUnit } from "../../lib/schemas";
@@ -85,6 +86,7 @@ function Plot({ logs, unit }: { logs: LogEntry[]; unit: TemperatureUnit }) {
 }
 
 export default function TemperatureChart({ logs, unit }: { logs: LogEntry[]; unit: TemperatureUnit }) {
+  const { t } = useLanguage();
   const insights = patternInsights(logs);
   return <section className="trend">
     {insights.length > 0 && <div className="patterns" aria-label="Pattern Insight" role="group">
@@ -92,7 +94,7 @@ export default function TemperatureChart({ logs, unit }: { logs: LogEntry[]; uni
         <strong>Pattern Insight · {insight.title}</strong> {insight.detail}
       </p>)}
     </div>}
-    <div className="panelHead"><h3><ChartLine/>Temperature Trend</h3><small>Last 24 hours</small></div>
+    <div className="panelHead"><h3><ChartLine/>{t.trend}</h3><small>{t.last}</small></div>
     <Plot logs={logs} unit={unit}/>
   </section>;
 }

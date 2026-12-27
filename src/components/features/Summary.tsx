@@ -24,8 +24,9 @@ export default function Summary({ state, recent, alert, date, update }: {
       {profile.nextVisitDate && <span>Next visit: {profile.nextVisitDate}</span>}
     </div>
     <h3>Alerts · Last 24 hours</h3>
-    <Alert result={alert}/>
-    <Handoff state={state} recent={recent} alert={alert}/>
+    <Alert result={alert}>
+      <Handoff state={state} recent={recent} alert={alert}/>
+    </Alert>
     <TemperatureChart logs={recent} unit={profile.tempUnitPreference}/>
     <h3>Temperatures &amp; symptoms · Last 24 hours</h3>
     {recent.length ? <Records logs={recent} unit={profile.tempUnitPreference}/> : <p>No entries in the last 24 hours.</p>}

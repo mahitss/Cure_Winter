@@ -1,33 +1,39 @@
 import { useState } from "react";
-import { ClipboardCheck, Plus, Trash2 } from "lucide-react";
+import { ClipboardCheck, Droplets, Plus, ShieldPlus, Snowflake, Trash2, Users, Wind } from "lucide-react";
 import { ChecklistItemSchema } from "../../lib/schemas";
 import { label, newId, type Care } from "../ui/care";
 
 const categories = ChecklistItemSchema.shape.category.options;
+const icons = {
+  hygiene: Droplets, air_quality: Wind, visitors: Users,
+  cold_protection: Snowflake, emergency_prep: ShieldPlus,
+};
+
 export default function Checklist({ state: { checklist, previousChecklistSummary: previous }, update }: Care) {
   const [error, setError] = useState(false);
   const done = checklist.filter(item => item.checked).length;
-  return <div className="columns">
-    <section className="panel">
-      <div className="panelHead"><h3><ClipboardCheck/>{done} of {checklist.length} completed</h3></div>
-      <div className="pad">
-        <progress value={done} max={checklist.length || 1} aria-label="Checklist completion"/>
-        {previous && <small>Previous day ({previous.date}): {previous.completed}/{previous.total} completed</small>}
-        {categories.map(category => <fieldset key={category}>
-          <legend>{label(category)}</legend>
-          {checklist.filter(item => item.category === category).map(item =>
-            <div key={item.id} className="task">
-              <label><input type="checkbox" checked={item.checked} onChange={() =>
-                update({ checklist: checklist.map(row => row === item
-                  ? { ...row, checked: !row.checked, updatedAt: new Date().toISOString() } : row) })
-              }/><span>{item.label}</span></label>
-              {item.id.startsWith("custom-") && <button className="icon" aria-label={"Delete " + item.label}
-                onClick={() => update({ checklist: checklist.filter(row => row !== item) })}><Trash2/></button>}
-            </div>)}
-        </fieldset>)}
-      </div>
+  return <div className="checkGrid">
+    <section className="panel checkProgress">
+      <h3><ClipboardCheck/>{done} of {checklist.length} completed</h3>
+      <progress value={done} max={checklist.length || 1} aria-label="Checklist completion"/>
+      {previous && <small>Previous day ({previous.date}): {previous.completed}/{previous.total} completed</small>}
     </section>
-    <section className="panel">
+    {categories.map(category => {
+      const Icon = icons[category];
+      return <fieldset className="panel category" key={category}>
+        <legend><Icon size={16}/>{label(category)}</legend>
+        {checklist.filter(item => item.category === category).map(item =>
+          <div key={item.id} className="task">
+            <label><input type="checkbox" checked={item.checked} onChange={() =>
+              update({ checklist: checklist.map(row => row === item
+                ? { ...row, checked: !row.checked, updatedAt: new Date().toISOString() } : row) })
+            }/><span>{item.label}</span></label>
+            {item.id.startsWith("custom-") && <button className="icon" aria-label={"Delete " + item.label}
+              onClick={() => update({ checklist: checklist.filter(row => row !== item) })}><Trash2/></button>}
+          </div>)}
+      </fieldset>;
+    })}
+    <section className="panel customTask">
       <div className="panelHead"><h3><Plus/>Custom Item</h3></div>
       <form className="pad" onSubmit={event => {
         event.preventDefault();

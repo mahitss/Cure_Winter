@@ -1,11 +1,16 @@
+import { useState } from "react";
 import { ChartLine } from "lucide-react";
 import type { LogEntry, TemperatureUnit } from "../../lib/schemas";
-import { toCelsius, toFahrenheit } from "../../lib/triage";
-import { time } from "./care";
+import { evaluateTriage, toCelsius, toFahrenheit } from "../../lib/triage";
+import { label, time } from "./care";
 
-function plot(logs: LogEntry[], unit: TemperatureUnit) {
+function Plot({ logs, unit }: { logs: LogEntry[]; unit: TemperatureUnit }) {
+  const [hovered, setHovered] = useState<string>();
+  const [focused, setFocused] = useState<string>();
   const convert = unit === "F" ? toFahrenheit : toCelsius;
   const points = logs.flatMap(log => log.temperature === undefined ? [] : [{
+    id: log.id,
+    level: label(evaluateTriage([log], 24, Date.parse(log.timestamp)).level),
     time: Date.parse(log.timestamp),
     label: time(log.timestamp),
     value: convert(log.temperature, log.unit),
@@ -34,7 +39,15 @@ function plot(logs: LogEntry[], unit: TemperatureUnit) {
   }));
   const path = coords.map(p => p.x + "," + p.y).join(" ");
   const describe = (p: typeof first) => p.value.toFixed(1) + "°" + unit + " at " + p.label;
+  const selected = coords.find(point => point.id === (hovered ?? focused));
   return <div className="plot">
+    <div className="readingStrip">
+      {selected ? <>
+        <span>{selected.label}</span>
+        <strong>{selected.value.toFixed(1)}°{unit}</strong>
+        <span>{selected.level}</span>
+      </> : "Hover or focus a point to inspect a reading"}
+    </div>
     <div className="legend">
       <span>Watch {watch.toFixed(1)}°{unit}</span>
       <span>Urgent {urgent.toFixed(1)}°{unit}</span>
@@ -58,8 +71,13 @@ function plot(logs: LogEntry[], unit: TemperatureUnit) {
           <polyline points={path} fill="none" stroke="#086b79" strokeWidth="2.5"
             strokeLinejoin="round" vectorEffect="non-scaling-stroke"/>
         </svg>
-        {coords.map((p, i) => <circle key={i} cx={p.x + "%"} cy={p.y} r="4"
-          fill="white" stroke="#086b79" strokeWidth="2.5"><title>{describe(p)}</title></circle>)}
+        {coords.map(p => <circle key={p.id} cx={p.x + "%"} cy={p.y} r="4"
+          className="readingPoint" tabIndex={0} role="img"
+          aria-label={describe(p) + ", " + p.level}
+          onPointerEnter={() => setHovered(p.id)} onPointerLeave={() => setHovered(undefined)}
+          onFocus={() => { setHovered(undefined); setFocused(p.id); }}
+          onBlur={() => setFocused(undefined)}
+          fill="white" stroke="#086b79" strokeWidth="2.5"/>)}
       </svg>
     </svg>
   </div>;
@@ -68,6 +86,6 @@ function plot(logs: LogEntry[], unit: TemperatureUnit) {
 export default function TemperatureChart({ logs, unit }: { logs: LogEntry[]; unit: TemperatureUnit }) {
   return <section className="trend">
     <div className="panelHead"><h3><ChartLine/>Temperature Trend</h3><small>Last 24 hours</small></div>
-    {plot(logs, unit)}
+    <Plot logs={logs} unit={unit}/>
   </section>;
 }

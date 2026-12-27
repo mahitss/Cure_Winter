@@ -10,8 +10,8 @@ export default function Log({ state, update, logs }: Care & { logs: LogEntry[] }
   const { profile } = state;
   const unit = profile.tempUnitPreference;
 
-  return <div className="columns logGrid">
-    <section className="panel">
+  return <div className="logGrid">
+    <section className="panel entryCard">
       <div className="panelHead"><h3><Plus/>New Entry</h3></div>
       <form className="pad" onSubmit={event => {
         event.preventDefault();
@@ -53,7 +53,7 @@ export default function Log({ state, update, logs }: Care & { logs: LogEntry[] }
         </div></fieldset>
         <label>Cycle day<input name="day" type="number" step="any" defaultValue={profile.cycleDay} placeholder="Optional"/></label>
         <label>Notes <span className="counter">{notes.length}/500</span>
-          <textarea rows={3} maxLength={500} value={notes} onChange={event => setNotes(event.target.value)}/>
+          <textarea rows={2} maxLength={500} value={notes} onChange={event => setNotes(event.target.value)}/>
         </label>
         {error && <p role="alert">{error}</p>}
         <button className="primary"><Plus/>Add Entry</button>

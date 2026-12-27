@@ -20,6 +20,16 @@ test("trend, threshold lines and clipboard work on overview and summary", async 
     const chart = page.getByRole("img", { name: /Temperature trend/ });
     await expect(chart).toBeVisible();
     await expect(chart.locator("circle")).toHaveCount(3);
+    const points = chart.locator("circle");
+    const strip = page.locator(".readingStrip");
+    await points.first().hover();
+    await expect(strip).toContainText("98.4°F");
+    await points.nth(1).focus();
+    await expect(strip).toContainText("98.9°F");
+    await page.keyboard.press("Tab");
+    await expect(points.last()).toBeFocused();
+    await expect(points.last()).toHaveAccessibleName(/99\.7°F at .+, Watch/);
+    await expect(strip).toContainText("Watch");
     await expect(chart.locator("line[stroke-dasharray]")).toHaveCount(2);
     await page.getByRole("button", { name: "Copy Note for Oncology Team" }).click();
     await expect(page.getByText("Copied", { exact: true })).toBeVisible();
@@ -27,6 +37,7 @@ test("trend, threshold lines and clipboard work on overview and summary", async 
     await fits(page);
   }
   await page.emulateMedia({ media: "print" });
+  await expect(page.locator(".readingStrip")).toBeHidden();
   await expect(page.getByRole("img", { name: /Temperature trend/ })).toBeVisible();
   await expect(page.getByText("Copy Note for Oncology Team")).toBeHidden();
 });

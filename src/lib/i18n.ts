@@ -4,6 +4,9 @@ export const languageKey = "frostshield_lang_v1";
 export type Language = "en" | "hi";
 
 const en = {
+  textSize: "Text size", standardText: "Standard text", largeText: "Large text",
+  nurse: "Show Nurse Card", nurseTitle: "Nurse / ER Card", closeCard: "Close",
+  notRecorded: "None recorded", starters: "Starter readings",
   comfort: "Winter comfort",
   location: "Use my location",
   coords: "Enter city coordinates",
@@ -208,6 +211,9 @@ const en = {
 };
 
 const hi: typeof en = {
+  textSize: "अक्षरों का आकार", standardText: "सामान्य अक्षर", largeText: "बड़े अक्षर",
+  nurse: "नर्स कार्ड दिखाएँ", nurseTitle: "नर्स / आपातकालीन कार्ड", closeCard: "बंद करें",
+  notRecorded: "कुछ दर्ज नहीं है", starters: "त्वरित प्रविष्टि के विकल्प",
   comfort: "सर्दियों में आराम",
   location: "मेरा स्थान इस्तेमाल करें",
   coords: "शहर के निर्देशांक दर्ज करें",

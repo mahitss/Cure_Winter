@@ -1,5 +1,7 @@
 "use client";
 
+import TextScale from "./TextScale";
+
 import { LanguageSwitch } from "./Language";
 import { useSyncExternalStore, type ReactNode } from "react";
 import Viewer from "../features/Viewer";
@@ -16,7 +18,7 @@ export default function Entry({ brand }: { brand: ReactNode }) {
   if (hash === null) return <header className="wrap toolbar">{brand}</header>;
   if (!hash) return <Companion brand={brand}/>;
   return <>
-    <header className="wrap toolbar">{brand}<LanguageSwitch/></header>
+    <header className="wrap toolbar">{brand}<LanguageSwitch/><TextScale/></header>
     <main className="wrap"><Viewer key={hash} hash={hash}/></main>
   </>;
 }

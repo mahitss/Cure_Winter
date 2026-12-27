@@ -1,5 +1,7 @@
 "use client";
 
+import TextScale from "./TextScale";
+
 import { useLanguage, LanguageSwitch } from "./Language";
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
 import {
@@ -203,6 +205,7 @@ export default function Companion({ brand }: { brand: ReactNode }) {
           <button onClick={() => confirm("Reset Demo")}><RotateCcw/>{t.reset}</button>
           <button onClick={() => confirm("Clear Data")}><Trash2/>{t.clear}</button>
           <LanguageSwitch/>
+          <TextScale/>
         </div>}
       </div>
       {pending && <div className="wrap confirm" role="alert">

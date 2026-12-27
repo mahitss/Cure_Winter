@@ -1,3 +1,4 @@
+import NurseCard from "./NurseCard";
 import { useLanguage } from "../layout/Language";
 import { Copy, Phone } from "lucide-react";
 import { useState } from "react";
@@ -38,6 +39,7 @@ export default function Handoff(props: Props) {
   }
   return <div className="handoff">
     <button className="outline" onClick={copy}><Copy/>{t.copy}</button>
+    <NurseCard {...props}/>
     {phone && /^\+?\d+$/.test(phone) &&
       <a href={"tel:" + phone}><Phone size={17}/>{t.call}</a>}
     <span role="status">{result?.text === note && result.copied && t.copied}</span>

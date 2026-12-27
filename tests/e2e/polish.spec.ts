@@ -147,6 +147,10 @@ test("keyboard navigates tabs and shows focus on buttons, inputs and checkboxes"
   await press("Tab");
   await focusRing(page.getByRole("button", { name: "हिन्दी" }));
   await press("Tab");
+  for (const name of ["A", "A+"]) {
+    await focusRing(page.getByRole("button", { name, exact: true }));
+    await press("Tab");
+  }
   await focusRing(tab(page, "Overview"));
   await press("End");
   await focusRing(tab(page, "Clinic Summary"));
@@ -165,6 +169,10 @@ test("keyboard navigates tabs and shows focus on buttons, inputs and checkboxes"
   const mic = page.getByRole("button", { name: "Speak entry" });
   if (await mic.isEnabled()) {
     await focusRing(mic);
+    await press("Tab");
+  }
+  for (const chip of await page.getByRole("group", { name: "Starter readings" }).getByRole("button").all()) {
+    await focusRing(chip);
     await press("Tab");
   }
   await focusRing(page.getByRole("spinbutton", { name: /Temperature/ }));

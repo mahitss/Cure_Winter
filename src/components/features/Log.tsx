@@ -7,6 +7,10 @@ import { newId, type Care } from "../ui/care";
 import { parseQuickLog, type QuickDraft } from "../../lib/quickLog";
 import LogHistory from "./LogHistory";
 
+const starters = [
+  ["100.8°F", "chills"], ["99.6°F", "cough"], ["101.5°F", "shortness_of_breath"],
+] as const;
+
 export default function Log({ state, update, logs }: Care & { logs: LogEntry[] }) {
   const { t } = useLanguage();
   const [notes, setNotes] = useState("");
@@ -47,6 +51,12 @@ export default function Log({ state, update, logs }: Care & { logs: LogEntry[] }
           }}/>
         <button className="outline">{t.parse}</button>
         <VoiceEntry onText={parse}/>
+        <div className="starters" role="group" aria-label={t.starters}>
+          {starters.map(([temp, tag]) => <button type="button" key={tag}
+            onClick={() => parse(temp + " " + tag.replaceAll("_", " "))}>
+            {temp} + {t[tag].toLowerCase()}
+          </button>)}
+        </div>
         {parseError && <p role="alert">{t.parseError}</p>}
         {draft && <p role="status">{stale ? t.stale :
           t.parsed + summary + t.reviewSave}</p>}

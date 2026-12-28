@@ -26,7 +26,7 @@ export function clinicNote({ state, recent, alert }: Props, unit = state.profile
   ].join("\n");
 }
 
-export default function Handoff(props: Props & { now: number }) {
+export default function Handoff({ compact, ...props }: Props & { now: number; compact?: boolean }) {
   const [result, setResult] = useState<{ text: string; copied: boolean; unit: string; revision: string; lang: string }>();
   const displayUnit = useUnit();
   const { t, lang } = useLanguage();
@@ -48,13 +48,14 @@ export default function Handoff(props: Props & { now: number }) {
       setResult({ ...snapshot, copied: false });
     }
   }
-  return <div className="handoff">
-    <button className="outline" onClick={() => copy(clinicNote(props, displayUnit))}><Copy/>{t.copy}</button>
-    <button className="outline" title={t.familyHint}
+  const buttonStyle = compact ? "link" : "outline";
+  return <div className={compact ? "handoff copyBar" : "handoff"}>
+    <button className={buttonStyle} onClick={() => copy(clinicNote(props, displayUnit))}><Copy/>{t.copy}</button>
+    <button className={buttonStyle} title={t.familyHint}
       onClick={() => copy(familyUpdate(props.state, Date.now(), lang, displayUnit))}>
       <MessageSquare/>{t.copyFamily}
     </button>
-    <NurseCard {...props}/>
+    {!compact && <NurseCard {...props}/>}
     {phone && /^\+?\d+$/.test(phone) &&
       <a href={"tel:" + phone}><Phone size={17}/>{t.call}</a>}
     <span role="status">{current?.copied && t.copied}</span>

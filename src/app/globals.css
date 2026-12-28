@@ -29,7 +29,7 @@ button svg, h3 svg { width:18px; height:18px; stroke-width:1.9 }
 svg { flex:none }
 button:hover { background:#f1f6f9; color:var(--teal) }
 :focus-visible { outline:3px solid #1682b1; outline-offset:2px }
-.toolbar { padding-block:12px; gap:20px }
+.toolbar { padding-block:8px; gap:20px }
 .logo { display:grid; place-items:center; color:var(--teal) }
 .logo svg { grid-area:1/1 }
 h1 { font-size:1.5625rem; font-weight:740; letter-spacing:-.8px; line-height:1.18 }
@@ -86,9 +86,9 @@ nav button:focus-visible { outline-offset:-4px }
   .handoff button { padding-inline:10px }
 }
 .small, .printTitle { display:none }
-main { padding-block:20px }
+main { padding-block:14px }
 .heading, .panelHead { justify-content:space-between }
-.heading { margin-bottom:16px }
+.heading { margin-bottom:10px }
 h2 { font-weight:700; font-size:1.6875rem; letter-spacing:-.95px; line-height:1.3 }
 .heading p { font-size:0.875rem; margin-top:2px }
 .primary, .outline, .danger { padding:0 17px; border:1px solid #bdcbd7; color:var(--color-ink) }
@@ -101,7 +101,7 @@ h2 { font-weight:700; font-size:1.6875rem; letter-spacing:-.95px; line-height:1.
 .warning span { flex:1 1 185px }
 .alert {
   display:flex; justify-content:space-between; align-items:center; gap:20px;
-  padding:16px 20px; background:#f8fafc; color:#334155; font-size:0.875rem;
+  padding:13px 18px; background:#f8fafc; color:#334155; font-size:0.875rem;
   border:var(--line); border-left:3px solid #64748b; border-radius:10px;
 }
 .alert.watch { background:#fffbeb; color:#713f12; border-color:#f1dfb5; border-left-color:#d97706 }
@@ -109,10 +109,10 @@ h2 { font-weight:700; font-size:1.6875rem; letter-spacing:-.95px; line-height:1.
 .alertTitle { gap:12px; font-size:1rem; letter-spacing:-.2px; margin-bottom:5px }
 .alertTitle span { font-size:0.875rem; gap:6px; font-weight:700; padding-right:12px; border-right:1px solid #0003 }
 .alert p { margin-top:2px; overflow-wrap:anywhere }
-.metrics, .columns { display:grid; gap:16px; margin-top:16px }
+.metrics, .columns { display:grid; gap:16px; margin-top:12px }
 .metrics { grid-template-columns:repeat(4,minmax(0,1fr)) }
 .panel { border:var(--line); border-radius:10px; background:white; min-width:0; position:relative; overflow-wrap:anywhere }
-.metric { padding:16px 18px; font-variant-numeric:tabular-nums }
+.metric { padding:12px 16px; font-variant-numeric:tabular-nums }
 .metric p { display:flex; align-items:center; gap:7px; font-weight:550; color:var(--color-copy); font-size:0.875rem }
 .metric p svg { color:#64748b }
 .metric strong { display:block; margin-block:4px; font-size:1.75rem; letter-spacing:-.7px; line-height:1.2 }
@@ -166,7 +166,8 @@ progress::-webkit-progress-value { background:var(--teal); border-radius:10px }
 .demoStrip dialog::backdrop { background:#142c4666 }
 .demoStrip dialog > button { position:sticky; top:0; width:100%; background:white; z-index:1; justify-content:end }
 @media(max-width:760px) {
-  .demoStrip > strong { width:100% }
+  .demoStrip > strong { flex:1 0 100%; margin-right:auto }
+  .demoStrip > strong:has(+ .guideChip) { flex-basis:45% }
   .demoStrip > button { min-height:40px; font-size:0.75rem; padding-inline:6px }
   .demoStrip > button { flex:1 1 42% }
   .toolbar .actions > button { font-size:0.75rem; gap:4px }
@@ -278,7 +279,7 @@ input[type=checkbox] { width:18px; height:18px; flex:none; accent-color:var(--te
 @media(max-width:900px) {
   .columns { grid-template-columns:1fr }
   .metrics { grid-template-columns:repeat(2,minmax(0,1fr)) }
-  .heading { flex-direction:column; align-items:start; gap:16px }
+  .heading { flex-direction:column; align-items:start; gap:10px }
   nav .wrap { justify-content:space-between; gap:0 }
   nav button { font-size:0.8125rem; gap:5px }
   .toolbar { flex-wrap:wrap; padding:12px 0; gap:8px }
@@ -300,14 +301,14 @@ input[type=checkbox] { width:18px; height:18px; flex:none; accent-color:var(--te
   .brand p { font-size:0.6875rem; max-width:185px }
   .badge { font-size:0.75rem; padding:4px 7px }
   nav button { flex-direction:column; gap:2px; font-size:0.75rem; flex:1; height:60px }
-  main { padding-block:22px }
+  main { padding-block:12px }
   h2 { font-size:1.625rem }
-  .heading { margin-bottom:18px }
+  .heading { margin-bottom:10px }
   .heading .actions { width:100%; align-items:stretch }
   .heading button { padding:7px 6px; flex:1; line-height:1.35; font-size:0.8125rem; gap:5px }
   .alert { padding:16px; font-size:0.875rem }
   .alertTitle { font-size:1rem }
-  .metric { padding:16px }
+  .metric { padding:12px }
   .metric p { gap:4px; font-size:0.75rem }
   .metric strong { font-size:1.5625rem }
   .metrics, .columns { margin-top:16px }
@@ -330,10 +331,11 @@ input[type=checkbox] { width:18px; height:18px; flex:none; accent-color:var(--te
 .visit time { margin-left:auto; font-weight:600 }
 .logHead { flex-wrap:wrap }
 .quickStart {
-  display:flex; align-items:center; gap:20px; position:relative; margin-bottom:16px;
+  display:flex; align-items:center; gap:12px; position:relative; flex:1 0 100%;
   padding:8px 16px; background:#f8fafc; border:var(--line); border-radius:10px;
 }
-.quickStart h3 { font-size:0.875rem; white-space:nowrap }
+.guideToggle { border:var(--line); border-radius:20px; min-height:32px; padding:0 10px; font-size:0.8125rem; white-space:nowrap }
+.guideToggle[aria-expanded=true] svg { transform:rotate(180deg) }
 .quickStart ol { display:flex; justify-content:space-between; gap:16px; flex:1 }
 .quickStart li, .quickStart li div { display:flex; align-items:center; gap:8px; font-size:0.8125rem; color:var(--color-copy) }
 .quickStart li > span { font-weight:650; color:var(--teal); font-variant-numeric:tabular-nums }
@@ -350,7 +352,7 @@ input[type=checkbox] { width:18px; height:18px; flex:none; accent-color:var(--te
 .filterCount { justify-content:space-between; font-size:0.875rem; color:var(--color-copy) }
 @media(max-width:1100px) {
   .quickStart { display:block; padding:8px 16px }
-  .quickStart h3 { min-height:32px }
+  .guideToggle { min-height:36px }
   .quickStart ol { flex-direction:column; gap:0 }
   .quickStart li div { flex:1; justify-content:space-between }
   .quickStart .link { flex:none; min-height:36px }
@@ -372,7 +374,7 @@ input[type=date] { min-width:0 }
 @media screen {
   html[data-large] { font-size:115% }
   .plot > svg > g { font-size:.75rem }
-  nav button { height:auto; min-height:48px; overflow-wrap:anywhere }
+  nav button { height:auto; min-height:44px; overflow-wrap:anywhere }
   .toolbar, .legend, .readingStrip { flex-wrap:wrap }
   .language.scale button { min-width:38px }
   .starters { grid-column:1/-1; display:flex; gap:6px; flex-wrap:wrap }
@@ -395,7 +397,7 @@ input[type=date] { min-width:0 }
     align-items:center; justify-content:space-between; gap:12px; padding:14px 0; border-bottom:var(--line);
   }
   .nurseHead h2 { font-size:1.25rem; letter-spacing:normal }
-  .handoff .nurseHead button { width:auto; flex:none; color:white; background:#0f172a; font-size:1rem }
+  .nurseHead button { width:auto; flex:none; color:white; background:#0f172a; font-size:1rem }
   .nurseBody { display:grid; gap:1rem; padding-top:1rem }
   .nurseBody .alert { display:block; margin:0; font-size:1rem }
   .nurseBody .alertTitle { display:grid; font-size:1.125rem }
@@ -408,7 +410,7 @@ input[type=date] { min-width:0 }
   .nurseBody > p { border-top:var(--line); padding-top:1rem; font-size:1rem }
 }
 @media screen and (max-width:760px) {
-  nav button { min-height:60px; padding-inline:2px }
+  nav button { min-height:52px; padding-inline:2px }
   .toolbar .actions { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:4px }
   .toolbar .language { justify-self:center }
   .toolbar .actions > button { min-height:36px }
@@ -455,7 +457,18 @@ input[type=date] { min-width:0 }
 
 .trend .panelHead { flex-wrap:wrap; gap:6px 12px }
 .trendDelta { border-radius:20px; background:#edf6f6; color:#115661; padding:4px 10px; font-size:.8125rem; font-weight:600 }
-.checkStart { margin-top:10px; background:white; color:var(--teal) }
+.alertActions { display:flex; align-items:center; flex-wrap:wrap; gap:8px }
+.alertActions > button { background:white; padding-inline:12px }
+.alertActions > .checkStart { color:var(--teal); border-color:#97bfc4 }
+.alertActions > button:hover { background:var(--color-ice) }
+.copyBar { flex-direction:row; flex-wrap:wrap; gap:2px 14px; margin-top:4px; font-size:0.875rem }
+.copyBar > button { min-height:34px; width:auto; padding:0 4px; background:transparent; border-color:transparent; color:var(--teal); font-size:0.8125rem }
+.copyBar > button svg { width:16px }
+@media(max-width:760px) {
+  .alertActions > button { flex:1 1 130px; padding:6px; line-height:1.3 }
+  .copyBar { align-items:stretch; column-gap:6px }
+  .copyBar > button { flex:1 1 130px; min-height:44px; line-height:1.35; gap:6px }
+}
 .quickCheck { margin:auto; width:min(500px,94vw); max-height:92dvh; color:#10263b; border-radius:16px }
 .quickCheck::backdrop { background:#10263b80 }
 .checkSteps { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; padding:20px; text-align:left }

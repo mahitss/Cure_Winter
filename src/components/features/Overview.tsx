@@ -15,6 +15,7 @@ import { reading, type Care } from "../ui/care";
 import Profile from "./Profile";
 import Backup from "./Backup";
 import TemperatureChart from "../ui/TemperatureChart";
+import NurseCard from "../ui/NurseCard";
 import Handoff from "../ui/Handoff";
 import { visitCountdown } from "../../lib/visit";
 import QuickStart, { type GuideActions } from "./QuickStart";
@@ -45,11 +46,16 @@ export default function Overview({ state, update, logs, recent, alert, openLog, 
   ] as const;
 
   return <>
-    {state.seeded && <DemoStrip state={state} update={update}/>}
-    {guide && <QuickStart actions={guide} openLog={openLog}/>}
-    <Alert bag result={alert} action={<TriageWizard state={state} recent={recent} now={now}/>}>
-      <Handoff now={now} state={state} recent={recent} alert={alert}/>
+    {state.seeded && <DemoStrip state={state} update={update}>
+      {guide && <QuickStart actions={guide} openLog={openLog}/>}
+    </DemoStrip>}
+    <Alert bag result={alert}>
+      <div className="alertActions">
+        <TriageWizard state={state} recent={recent} now={now}/>
+        <NurseCard now={now} state={state} recent={recent} alert={alert}/>
+      </div>
     </Alert>
+    <Handoff compact now={now} state={state} recent={recent} alert={alert}/>
     {visit && <div className="panel visit">
       <CalendarDays size={20}/><strong>{t.visit}</strong>
       <time dateTime={profile.nextVisitDate}>{visit}</time>

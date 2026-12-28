@@ -1,5 +1,5 @@
 import { useLanguage } from "../layout/Language";
-import { useRef, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { createSeededState } from "../../lib/storage";
 import { createHandoff } from "../../lib/handoffLink";
 import type { Care } from "../ui/care";
@@ -7,7 +7,7 @@ import Simulator from "./Simulator";
 import Viewer from "./Viewer";
 import HandoffCode from "./HandoffCode";
 
-export default function DemoStrip({ state, update }: Care) {
+export default function DemoStrip({ state, update, children }: Care & { children?: ReactNode }) {
   const { t } = useLanguage();
   const dialog = useRef<HTMLDialogElement>(null);
   const [hash, setHash] = useState("");
@@ -41,6 +41,7 @@ export default function DemoStrip({ state, update }: Care) {
 
   return <section className="demoStrip" aria-label={t.scenarios}>
     <strong>{t.mode}</strong>
+    {children}
     <button aria-pressed={!spike} onClick={() => select(false)}>{t.defaultWatch}</button>
     <button aria-pressed={spike} onClick={() => select(true)}>{t.spike}</button>
     <button className="link" onClick={preview}>{t.preview}</button>

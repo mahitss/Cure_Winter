@@ -8,7 +8,7 @@ import { CircleAlert, Eye, Activity } from "lucide-react";
 import type { TriageResult } from "../../lib/triage";
 import { hindiReason } from "../../lib/i18n";
 
-export default function Alert({ result, action, children, bag, unit }: { unit?: TemperatureUnit; result: TriageResult; bag?: boolean; action?: ReactNode; children?: ReactNode }) {
+export default function Alert({ result, children, bag, unit }: { unit?: TemperatureUnit; result: TriageResult; bag?: boolean; children?: ReactNode }) {
   const displayUnit = useUnit(unit);
   const { t, lang } = useLanguage();
   const { level, reasons, headline, actionGuidance } = result;
@@ -22,7 +22,6 @@ export default function Alert({ result, action, children, bag, unit }: { unit?: 
       {reasons.map(reason => <p key={reason}>{displayTemperatures(lang === "hi" ? hindiReason(reason) : reason, displayUnit)}</p>)}
       <p>{lang === "en" ? actionGuidance : t[`${level}Action`]}</p>
     </div>
-    {action}
     {bag && level === "urgent" && <ErGoBag/>}</div>
     {children}
   </section>;

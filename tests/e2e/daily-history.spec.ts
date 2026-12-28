@@ -13,14 +13,23 @@ test("guide jumps to all three views and stays dismissed across tab changes", as
   await page.goto("/");
   const guide = page.getByRole("region", { name: "Quick Start" });
   await expect(guide).toBeVisible();
+  const toggle = button(page, "Quick Start");
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(guide.getByRole("list")).toBeHidden();
+  await expect(page.locator(".alertActions > button:visible")).toHaveCount(2);
+  if (page.viewportSize()!.width === 1440) {
+    await expect(page.locator(".plot").first()).toBeInViewport({ ratio: 1 });
+  }
   await fits(page);
   for (const [jump, view] of [
     ["Log", "Symptom & Fever Log"], ["Checklist", "Winter Safety Checklist"], ["Summary", "Clinic Summary"],
   ]) {
+    await toggle.click();
     await guide.getByRole("button", { name: jump, exact: true }).click();
     await expect(tab(page, view)).toHaveAttribute("aria-selected", "true");
     await tab(page, "Overview").click();
   }
+  await toggle.click();
   await button(page, "Dismiss Quick Start").click();
   await expect(guide).toHaveCount(0);
   await tab(page, "Clinic Summary").click();

@@ -1,3 +1,4 @@
+import ShiftStrip from "../ui/ShiftStrip";
 import { lastCheck } from "../../lib/checkIn";
 import { useLanguage } from "../layout/Language";
 import Reminders from "../ui/Reminders";
@@ -45,7 +46,7 @@ export default function Overview({ state, update, logs, recent, alert, openLog, 
     {state.seeded && <DemoStrip state={state} update={update}/>}
     {guide && <QuickStart actions={guide} openLog={openLog}/>}
     <Alert result={alert} action={<TriageWizard state={state} recent={recent} now={now}/>}>
-      <Handoff state={state} recent={recent} alert={alert}/>
+      <Handoff now={now} state={state} recent={recent} alert={alert}/>
     </Alert>
     {visit && <div className="panel visit">
       <CalendarDays size={20}/><strong>{t.visit}</strong>
@@ -62,6 +63,7 @@ export default function Overview({ state, update, logs, recent, alert, openLog, 
     <div className="columns">
       <div className="trendColumn">
       <div className="panel"><TemperatureChart logs={recent} unit={profile.tempUnitPreference}/></div>
+      <ShiftStrip logs={recent} end={now}/>
       <section className="panel">
         <div className="panelHead">
           <h3><NotebookText/>{t.entries}</h3>

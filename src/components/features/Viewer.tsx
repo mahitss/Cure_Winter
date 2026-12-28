@@ -1,3 +1,4 @@
+import ShiftStrip from "../ui/ShiftStrip";
 import { useLanguage } from "../layout/Language";
 import { useEffect, useState } from "react";
 import { openHandoff, type Snapshot } from "../../lib/handoffLink";
@@ -32,6 +33,7 @@ export default function Viewer({ hash, preview = false }: { hash: string; previe
       <h3>{t.beforeShare}</h3>
       <Alert result={evaluateTriage(data.logs, 24, Date.parse(data.at))}/>
       <TemperatureChart logs={data.logs} unit={data.unit}/>
+      <ShiftStrip logs={data.logs} end={Date.parse(data.at)}/>
       <h3>{t.sharedSymptoms}</h3>
       {data.logs.length ? <Records logs={data.logs} unit={data.unit}/> : <p>{t.emptyShare}</p>}
       <Questions questions={data.questions}/>

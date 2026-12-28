@@ -65,7 +65,7 @@ test("nurse card shows recent data, traps focus and returns to the trigger", asy
   const phone = card.getByRole("link");
   await expect(phone).toHaveAttribute("href", "tel:+12025550123");
   await fits(page);
-  const close = card.getByRole("button");
+  const close = card.getByRole("button", { name: "Close", exact: true });
   await expect(close).toBeFocused();
   await page.keyboard.press("Shift+Tab");
   await expect(phone).toBeFocused();

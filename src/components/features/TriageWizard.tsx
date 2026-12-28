@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { FrostShieldState, LogEntry, SymptomTag } from "../../lib/schemas";
 import { quickCheck, type Band } from "../../lib/quickCheck";
 import { useLanguage } from "../layout/Language";
+import CallScript from "../ui/CallScript";
 import Alert from "../ui/Alert";
 import { reading } from "../ui/care";
 
@@ -80,6 +81,7 @@ function Steps({ state, recent, now, title, close }: Props & { title: string; cl
       <li>{timing} · {days || unsure}</li>
       <li>{t.symptoms} · {symptoms.map(tag => t[tag]).join(", ") || t.notRecorded}</li>
     </ul>}
+    {step === 3 && <CallScript state={state} now={now} check={{ band, selected, days }}/>}
     {step > 0 && <button onClick={() => setStep(step - 1)}>{hi ? "पीछे" : "Back"}</button>}
     <small>{t.disclaimer}</small>
   </div>;

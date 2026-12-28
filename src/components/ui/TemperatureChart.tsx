@@ -1,3 +1,4 @@
+import ThresholdGuide from "./ThresholdGuide";
 import { trendDelta } from "../../lib/quickCheck";
 import { useLanguage } from "../layout/Language";
 import { useState } from "react";
@@ -109,5 +110,6 @@ export default function TemperatureChart({ logs, unit, scope }: ChartProps) {
         : (delta > 0 ? "+" : "") + delta.toFixed(1) + "°" + unit + (lang === "hi" ? " पिछली रीडिंग से" : " vs previous")}</span>}
       <small>{scope ?? t.last}</small></div>
     <Plot scope={scope} points={points} unit={unit}/>
+    <ThresholdGuide/>
   </section>;
 }

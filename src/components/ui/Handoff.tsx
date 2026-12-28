@@ -25,7 +25,7 @@ export function clinicNote({ state, recent, alert }: Props) {
   ].join("\n");
 }
 
-export default function Handoff(props: Props) {
+export default function Handoff(props: Props & { now: number }) {
   const [result, setResult] = useState<{ text: string; copied: boolean; revision: string; lang: string }>();
   const { t, lang } = useLanguage();
   const current = result?.revision === props.state.updatedAt && result.lang === lang ? result : undefined;

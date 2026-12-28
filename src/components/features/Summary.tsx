@@ -43,7 +43,7 @@ export default function Summary({ logs, now, state, recent, alert, date, update 
     </div>
     <h3>{t.alertHistory}</h3>
     <Alert result={alert}>
-      <Handoff state={state} recent={recent} alert={alert}/>
+      <Handoff now={now} state={state} recent={recent} alert={alert}/>
     </Alert>
     <TemperatureChart key={range} scope={scope} logs={visible} unit={profile.tempUnitPreference}/>
     <h3>{t.historyTitle}</h3>

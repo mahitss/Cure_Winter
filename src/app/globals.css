@@ -471,3 +471,25 @@ input[type=date] { min-width:0 }
 .wallet input { flex:none; width:20px; height:20px; accent-color:var(--teal) }
 .wallet p { margin-bottom:10px }
 @media print { .wallet, .quickCheck, .trendDelta { display:none !important } }
+
+.shiftStrip {
+  min-width:0; padding:14px 18px; border:var(--line); border-radius:12px;
+  background:white; color:#334155; font-size:.875rem;
+}
+.sheet .shiftStrip { margin-block:12px }
+.shiftStrip > div { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 12px; justify-content:space-between }
+.shiftStrip svg { display:block; overflow:visible; width:calc(100% - 12px); margin:4px 6px }
+.shiftStrip .shiftKey { justify-content:flex-start; margin-top:10px; font-size:.8125rem; font-weight:600 }
+.shiftKey span { overflow-wrap:anywhere }
+.thresholdGuide { text-align:right; padding-inline:16px }
+.thresholdGuide dialog { font-size:1rem; text-align:left }
+.thresholdGuide .panelHead { flex-wrap:wrap }
+.thresholdGuide .checkSteps > strong { margin-top:6px; color:#0f5360 }
+.callScript { display:grid; grid-template-columns:minmax(0,1fr); gap:6px; min-width:0; color:#0f5360 }
+.callScript span:empty { display:none }
+.callScript textarea { display:block; width:100%; font-weight:400; margin-top:6px }
+@media(max-width:540px) {
+  .shiftStrip .shiftBins { display:grid; grid-template-columns:1fr 1fr }
+  .shiftBins span { display:flex; justify-content:space-between; gap:4px }
+}
+@media print { .shiftStrip, .thresholdGuide, .callScript { display:none !important } }

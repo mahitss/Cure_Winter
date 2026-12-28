@@ -1,9 +1,12 @@
 "use client";
+import { useUnit } from "../layout/DisplayUnit";
 
 import { useEffect, useRef, useState } from "react";
 import type { FrostShieldState, LogEntry, SymptomTag } from "../../lib/schemas";
 import { quickCheck, type Band } from "../../lib/quickCheck";
 import { useLanguage } from "../layout/Language";
+import ErGoBag from "./ErGoBag";
+import { rangesFor } from "../../lib/units";
 import CallScript from "../ui/CallScript";
 import Alert from "../ui/Alert";
 import { reading } from "../ui/care";
@@ -28,6 +31,7 @@ export default function TriageWizard(props: Props) {
 }
 
 function Steps({ state, recent, now, title, close }: Props & { title: string; close: () => void }) {
+  const displayUnit = useUnit();
   const { lang, t } = useLanguage();
   const hi = lang === "hi";
   const [step, setStep] = useState(0);
@@ -40,10 +44,11 @@ function Steps({ state, recent, now, title, close }: Props & { title: string; cl
   const phone = profile.oncologyTeamPhone?.replace(/[\s().-]/g, "");
   const latest = state.logs.filter(l => l.temperature !== undefined && Date.parse(l.timestamp) <= now)
     .sort((a,b) => Date.parse(b.timestamp) - Date.parse(a.timestamp))[0];
-  const last = latest ? reading(latest, profile.tempUnitPreference) + " · " +
+  const last = latest ? reading(latest, displayUnit) + " · " +
     new Date(latest.timestamp).toLocaleString(hi ? "hi-IN" : "en-US") : t.missing;
+  const { below, watch, urgent } = rangesFor(displayUnit);
   const labels = {
-    latest: t.latest + " · " + last, below: "<99.5°F", watch: "99.5–100.3°F", urgent: "≥100.4°F",
+    latest: t.latest + " · " + last, below, watch, urgent,
     none: hi ? "थर्मामीटर नहीं है" : "No thermometer",
   };
   const result = quickCheck(recent, band, selected, now);
@@ -82,6 +87,7 @@ function Steps({ state, recent, now, title, close }: Props & { title: string; cl
       <li>{t.symptoms} · {symptoms.map(tag => t[tag]).join(", ") || t.notRecorded}</li>
     </ul>}
     {step === 3 && <CallScript state={state} now={now} check={{ band, selected, days }}/>}
+    {step === 3 && <ErGoBag/>}
     {step > 0 && <button onClick={() => setStep(step - 1)}>{hi ? "पीछे" : "Back"}</button>}
     <small>{t.disclaimer}</small>
   </div>;

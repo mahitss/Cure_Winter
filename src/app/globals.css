@@ -493,3 +493,31 @@ input[type=date] { min-width:0 }
   .shiftBins span { display:flex; justify-content:space-between; gap:4px }
 }
 @media print { .shiftStrip, .thresholdGuide, .callScript { display:none !important } }
+
+.alertContent, .goBag { min-width:0 }
+.goBag { margin-top:10px; background:white; border:var(--line); border-radius:10px; padding:10px 14px; color:#183450; font-size:.9375rem }
+.checkGrid > .goBag { grid-column:1/-1; margin:0 }
+.goBag summary { color:var(--teal); cursor:pointer; font-weight:650; padding:4px 0 }
+.goBag label { display:flex; align-items:center; gap:10px; min-height:44px; font-weight:500; overflow-wrap:anywhere }
+.goBag input { flex:none; width:20px; height:20px; accent-color:var(--teal) }
+.goBag p { color:#475569; margin-block:8px }
+.goBag summary:focus-visible { outline:2px solid var(--teal); outline-offset:3px }
+.paperTrigger { margin-bottom:12px }
+.blankLog { display:none }
+@media screen and (max-width:640px) {
+  .toolbar .actions { display:flex; flex-wrap:wrap; justify-content:center; gap:4px 8px }
+  .toolbar .actions > button { width:calc(50% - 6px) }
+  .toolbar .language button { min-width:32px; padding-inline:5px }
+}
+@media print {
+  .goBag { display:none !important }
+  body:has(.blankLog[data-print]) footer, .sheet:has(.blankLog[data-print]) > :not(.blankLog) { display:none !important }
+  .blankLog[data-print] { display:block; font-size:11pt; line-height:1.35; color:#101820 }
+  .blankLog h2 { font-size:16pt }
+  .blankLog p { margin:3mm 0; font-size:11pt }
+  .blankLog table { width:100%; border-collapse:collapse; table-layout:fixed; margin:4mm 0 }
+  .blankLog table :is(td,th) { border:1px solid #536579; text-align:left; padding:2mm; width:auto; font-size:10pt; white-space:normal; color:#101820 }
+  .blankLog table td { height:16mm }
+  .blankLog table th:nth-child(-n+2) { width:11% }
+  .blankLog table th:nth-child(3) { width:15% }
+}

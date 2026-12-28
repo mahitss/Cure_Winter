@@ -1,3 +1,4 @@
+import { convertDelta } from "../../lib/units";
 import ThresholdGuide from "./ThresholdGuide";
 import { trendDelta } from "../../lib/quickCheck";
 import { useLanguage } from "../layout/Language";
@@ -102,7 +103,7 @@ export default function TemperatureChart({ logs, unit, scope }: ChartProps) {
   return <section className="trend">
     {insights.length > 0 && <div className="patterns" aria-label={t.pattern} role="group">
       {insights.map(item => lang === "hi" ? hindiInsight(item) : item).map(insight => <p key={insight.id}>
-        <strong>{t.pattern} · {insight.title}</strong> {insight.detail}
+        <strong>{t.pattern} · {insight.title}</strong> {unit === "C" ? insight.detail.replace("1°F", convertDelta(1, "F", unit) + "°C") : insight.detail}
       </p>)}
     </div>}
     <div className="panelHead"><h3><ChartLine/>{t.trend}</h3>

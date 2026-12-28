@@ -1,5 +1,6 @@
 "use client";
 
+import { DisplayUnit, UnitSwitch } from "./DisplayUnit";
 import TextScale from "./TextScale";
 
 import { LanguageSwitch } from "./Language";
@@ -17,8 +18,8 @@ export default function Entry({ brand }: { brand: ReactNode }) {
   const hash = useSyncExternalStore(subscribe, () => location.hash, () => null);
   if (hash === null) return <header className="wrap toolbar">{brand}</header>;
   if (!hash) return <Companion brand={brand}/>;
-  return <>
-    <header className="wrap toolbar">{brand}<LanguageSwitch/><TextScale/></header>
+  return <DisplayUnit>
+    <header className="wrap toolbar">{brand}<LanguageSwitch/><TextScale/><UnitSwitch/></header>
     <main className="wrap"><Viewer key={hash} hash={hash}/></main>
-  </>;
+  </DisplayUnit>;
 }

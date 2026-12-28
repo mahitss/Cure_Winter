@@ -1,3 +1,4 @@
+import { useUnit } from "../layout/DisplayUnit";
 import ShiftStrip from "../ui/ShiftStrip";
 import { useLanguage } from "../layout/Language";
 import { useEffect, useState } from "react";
@@ -9,6 +10,7 @@ import TemperatureChart from "../ui/TemperatureChart";
 import Questions from "./Questions";
 
 export default function Viewer({ hash, preview = false }: { hash: string; preview?: boolean }) {
+  const displayUnit = useUnit();
   const { t } = useLanguage();
   const [data, setData] = useState<Snapshot | null>();
   useEffect(() => {
@@ -32,10 +34,10 @@ export default function Viewer({ hash, preview = false }: { hash: string; previe
       {data.shiftNote && <section className="shiftNote"><h3>{t.shiftTitle}</h3><p>{data.shiftNote}</p></section>}
       <h3>{t.beforeShare}</h3>
       <Alert result={evaluateTriage(data.logs, 24, Date.parse(data.at))}/>
-      <TemperatureChart logs={data.logs} unit={data.unit}/>
+      <TemperatureChart logs={data.logs} unit={displayUnit}/>
       <ShiftStrip logs={data.logs} end={Date.parse(data.at)}/>
       <h3>{t.sharedSymptoms}</h3>
-      {data.logs.length ? <Records logs={data.logs} unit={data.unit}/> : <p>{t.emptyShare}</p>}
+      {data.logs.length ? <Records logs={data.logs} unit={displayUnit}/> : <p>{t.emptyShare}</p>}
       <Questions questions={data.questions}/>
     </>}
     {!preview && <button className="link" onClick={() => { location.hash = ""; }}>{t.openLocal}</button>}

@@ -1,3 +1,4 @@
+import { useUnit } from "../layout/DisplayUnit";
 import { appendAction, careActions } from "../../lib/familyUpdate";
 import { useLanguage } from "../layout/Language";
 import VoiceEntry from "./VoiceEntry";
@@ -13,6 +14,7 @@ const starters = [
 ] as const;
 
 export default function Log({ state, update, logs }: Care & { logs: LogEntry[] }) {
+  const displayUnit = useUnit();
   const { t, lang } = useLanguage();
   const [notes, setNotes] = useState("");
   const [error, setError] = useState("");
@@ -94,7 +96,7 @@ export default function Log({ state, update, logs }: Care & { logs: LogEntry[] }
         <div className="fields">
           <label>{t.tempLabel} (°{unit})<input key={unit} defaultValue={draft?.temperature} type="number" name="temperature" step="any" placeholder={t.optional}/></label>
           <div className="actions">{TemperatureUnitSchema.options.map(u =>
-            <button type="button" key={u} aria-pressed={unit === u} className="outline"
+            <button type="button" key={u} aria-pressed={unit === u} className="outline" aria-label={t.tempLabel + " °" + u}
               onClick={() => draft ? setDraft({ ...draft, unit: u }) : update({ profile: { ...profile, tempUnitPreference: u, updatedAt: new Date().toISOString() } })}>
               °{u}
             </button>)}</div>
@@ -129,7 +131,7 @@ export default function Log({ state, update, logs }: Care & { logs: LogEntry[] }
         }}>{t.discard}</button>}
       </form>
     </section>
-    <LogHistory logs={logs} unit={unit}
+    <LogHistory logs={logs} unit={displayUnit}
       remove={id => update({ logs: logs.filter(entry => entry.id !== id) })}/>
   </div>;
 }

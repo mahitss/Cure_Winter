@@ -1,3 +1,4 @@
+import { rangesFor } from "./units";
 import { careActions } from "./familyUpdate";
 import { dictionary, type Language } from "./i18n";
 import { quickCheck, trendDelta, type Band } from "./quickCheck";
@@ -6,14 +7,13 @@ import { evaluateTriage, toCelsius, toFahrenheit } from "./triage";
 
 export type CheckAnswers = { band: Band; selected: SymptomTag[]; days: string };
 
-export function callScript(state: FrostShieldState, now: number, lang: Language, check?: CheckAnswers) {
+export function callScript(state: FrostShieldState, now: number, lang: Language, check?: CheckAnswers, unit = state.profile.tempUnitPreference) {
   const t = dictionary[lang], hi = lang === "hi";
   const { profile } = state;
   const logs = state.logs.filter(l => Date.parse(l.timestamp) <= now)
     .sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp));
   const recent = logs.filter(l => now - Date.parse(l.timestamp) <= 86400000);
   const { level } = check ? quickCheck(recent, check.band, check.selected, now) : evaluateTriage(recent, 24, now);
-  const unit = profile.tempUnitPreference;
   const convert = unit === "F" ? toFahrenheit : toCelsius;
   const points = logs.flatMap(l => l.temperature === undefined ? [] :
     [{ value: convert(l.temperature, l.unit), time: new Date(l.timestamp) }]);
@@ -40,7 +40,7 @@ export function callScript(state: FrostShieldState, now: number, lang: Language,
   if (actions.length) lines.push((hi ? "दर्ज देखभाल (24 घंटे): " : "Care recorded (24h): ") +
     actions.map(key => t[key]).join(", "));
   if (check) {
-    const ranges = { latest: t.latest, below: "<99.5°F", watch: "99.5–100.3°F", urgent: "≥100.4°F",
+    const ranges = { latest: t.latest, ...rangesFor(unit),
       none: hi ? "थर्मामीटर नहीं है" : "No thermometer" };
     lines.push((hi ? "त्वरित जाँच में चुना (सहेजा नहीं): " : "Quick check selections (unsaved): ") +
       [ranges[check.band], ...check.selected.map(tag => t[tag])].join(", "));

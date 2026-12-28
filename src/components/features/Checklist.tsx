@@ -1,3 +1,4 @@
+import ErGoBag from "./ErGoBag";
 import { checklistLabel } from "../../lib/i18n";
 import { useLanguage } from "../layout/Language";
 import { useState } from "react";
@@ -21,6 +22,7 @@ export default function Checklist({ state: { checklist, previousChecklistSummary
       <progress value={done} max={checklist.length || 1} aria-label={t.completion}/>
       {previous && <small>{t.previous} ({previous.date}): {previous.completed}/{previous.total} {t.completed}</small>}
     </section>
+    <ErGoBag/>
     {categories.map(category => {
       const Icon = icons[category];
       return <fieldset className="panel category" key={category}>

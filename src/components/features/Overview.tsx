@@ -1,3 +1,4 @@
+import { useUnit } from "../layout/DisplayUnit";
 import ShiftStrip from "../ui/ShiftStrip";
 import { lastCheck } from "../../lib/checkIn";
 import { useLanguage } from "../layout/Language";
@@ -24,6 +25,7 @@ export default function Overview({ state, update, logs, recent, alert, openLog, 
   restore: (record: Care["state"]) => boolean;
   logs: LogEntry[]; recent: LogEntry[]; alert: TriageResult; openLog: () => void;
 }) {
+  const displayUnit = useUnit();
   const { t, lang } = useLanguage();
   const { profile, checklist } = state;
   const visit = profile.nextVisitDate && visitCountdown(profile.nextVisitDate, new Date(now), lang);
@@ -31,7 +33,7 @@ export default function Overview({ state, update, logs, recent, alert, openLog, 
   const check = lastCheck(logs, now, lang);
   const stats = [
     [CalendarDays, t.cycle, profile.cycleDay ?? "—", t.current],
-    [Thermometer, t.latest, reading(check?.entry, profile.tempUnitPreference),
+    [Thermometer, t.latest, reading(check?.entry, displayUnit),
       check ? <span className="checkAge" key="age">
         <time dateTime={check.entry.timestamp} title={new Date(check.entry.timestamp).toLocaleString(lang)}>
           {new Date(check.entry.timestamp).toLocaleTimeString(lang === "hi" ? "hi-IN" : "en-US", { hour: "numeric", minute: "2-digit" })}
@@ -45,7 +47,7 @@ export default function Overview({ state, update, logs, recent, alert, openLog, 
   return <>
     {state.seeded && <DemoStrip state={state} update={update}/>}
     {guide && <QuickStart actions={guide} openLog={openLog}/>}
-    <Alert result={alert} action={<TriageWizard state={state} recent={recent} now={now}/>}>
+    <Alert bag result={alert} action={<TriageWizard state={state} recent={recent} now={now}/>}>
       <Handoff now={now} state={state} recent={recent} alert={alert}/>
     </Alert>
     {visit && <div className="panel visit">
@@ -62,14 +64,14 @@ export default function Overview({ state, update, logs, recent, alert, openLog, 
     </section>
     <div className="columns">
       <div className="trendColumn">
-      <div className="panel"><TemperatureChart logs={recent} unit={profile.tempUnitPreference}/></div>
+      <div className="panel"><TemperatureChart logs={recent} unit={displayUnit}/></div>
       <ShiftStrip logs={recent} end={now}/>
       <section className="panel">
         <div className="panelHead">
           <h3><NotebookText/>{t.entries}</h3>
           <button className="link" onClick={openLog}>{t.viewAll} <ArrowRight/></button>
         </div>
-        <Records logs={logs.slice(0, 4)} unit={profile.tempUnitPreference}/>
+        <Records logs={logs.slice(0, 4)} unit={displayUnit}/>
       </section>
       <Weather/>
       </div>

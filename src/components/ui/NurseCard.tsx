@@ -1,3 +1,4 @@
+import { useUnit } from "../layout/DisplayUnit";
 import CallScript from "./CallScript";
 import { useRef, useState } from "react";
 import { IdCard, X } from "lucide-react";
@@ -11,6 +12,7 @@ import { reading } from "./care";
 export default function NurseCard({ state, recent, alert, now }: {
   now: number; state: FrostShieldState; recent: LogEntry[]; alert: TriageResult;
 }) {
+  const displayUnit = useUnit();
   const { t, lang } = useLanguage();
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
@@ -49,7 +51,7 @@ export default function NurseCard({ state, recent, alert, now }: {
         <dl>
           <dt>{t.cycle}</dt><dd>{profile.cycleDay ?? t.unset}</dd>
           <dt>{t.latest}</dt><dd>{latest ? <>
-            <strong>{reading(latest, profile.tempUnitPreference)}</strong>
+            <strong>{reading(latest, displayUnit)}</strong>
             <time dateTime={latest.timestamp}>{new Date(latest.timestamp).toLocaleString(
               lang === "hi" ? "hi-IN" : "en-US", { dateStyle: "medium", timeStyle: "short" }
             )}</time>

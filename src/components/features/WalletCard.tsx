@@ -1,5 +1,7 @@
 "use client";
+import { useUnit } from "../layout/DisplayUnit";
 
+import { rangesFor } from "../../lib/units";
 import { useState } from "react";
 import { createHandoff } from "../../lib/handoffLink";
 import { qrLayout, qrMatrix, quietZone } from "../../lib/qr";
@@ -20,6 +22,7 @@ function drawCode(ctx: CanvasRenderingContext2D, url: string) {
 }
 
 export default function WalletCard({ state }: { state: FrostShieldState }) {
+  const displayUnit = useUnit();
   const { lang, t } = useLanguage();
   const hi = lang === "hi";
   const phone = state.profile.oncologyTeamPhone;
@@ -57,7 +60,7 @@ export default function WalletCard({ state }: { state: FrostShieldState }) {
         ctx.textAlign = "left";
       }
       line(hi ? "सर्दियों में कैंसर देखभाल कार्ड" : "Winter Oncology Care Card", 180, 39);
-      line("100.4°F / 38.0°C", 283, 68, "#991b1b");
+      line(rangesFor(displayUnit).fever, 283, 68, "#991b1b");
       line(hi ? "कीमो के दौरान इस तापमान या इससे ऊपर" : "During chemo, at or above this temperature", 339, 28);
       line(hi ? "तुरंत कैंसर देखभाल टीम को फ़ोन करें" : "Call your oncology team immediately", 389, 32, "#991b1b");
       line(t.cycle + "   " + (state.profile.cycleDay ?? t.unset), 480, 38);

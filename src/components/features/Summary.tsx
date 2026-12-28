@@ -1,3 +1,5 @@
+import BlankLog from "./BlankLog";
+import { useUnit } from "../layout/DisplayUnit";
 import { useState } from "react";
 import { ranges, summaryLogs, type SummaryRange } from "../../lib/checkIn";
 import { checklistLabel } from "../../lib/i18n";
@@ -18,6 +20,7 @@ export default function Summary({ logs, now, state, recent, alert, date, update 
   update?: Care["update"];
   state: FrostShieldState; recent: LogEntry[]; alert: TriageResult; date: string;
 }) {
+  const displayUnit = useUnit(state.profile.tempUnitPreference);
   const { t } = useLanguage();
   const [range, setRange] = useState<SummaryRange>("hours72");
   const scope = range === "hours72" ? t.last72 : range === "days7" ? t.last7 : t.allTime;
@@ -25,6 +28,7 @@ export default function Summary({ logs, now, state, recent, alert, date, update 
   const { profile } = state;
   const pending = state.checklist.filter(item => !item.checked);
   return <article className="panel sheet">
+    {update && <BlankLog cycle={profile.cycleDay}/>}
     <div className="printTitle">FrostShield · {t["Clinic Summary"]} · {date}</div>
     <div className="summaryRange">
       <strong>{t.range}: {scope}</strong>
@@ -42,12 +46,12 @@ export default function Summary({ logs, now, state, recent, alert, date, update 
       {profile.nextVisitDate && <span>{t.next}: {profile.nextVisitDate}</span>}
     </div>
     <h3>{t.alertHistory}</h3>
-    <Alert result={alert}>
+    <Alert bag={!!update} result={alert} unit={displayUnit}>
       <Handoff now={now} state={state} recent={recent} alert={alert}/>
     </Alert>
-    <TemperatureChart key={range} scope={scope} logs={visible} unit={profile.tempUnitPreference}/>
+    <TemperatureChart key={range} scope={scope} logs={visible} unit={displayUnit}/>
     <h3>{t.historyTitle}</h3>
-    {visible.length ? <Records logs={visible} unit={profile.tempUnitPreference}/> : <p>{t.scopeEmpty}</p>}
+    {visible.length ? <Records logs={visible} unit={displayUnit}/> : <p>{t.scopeEmpty}</p>}
     <h3>{t.pendingItems}</h3>
     {pending.length ? <ul>{pending.map(item => <li key={item.id}>{checklistLabel(item, t)}</li>)}</ul> : <p>{t.nonePending}</p>}
     <Questions questions={state.questions} update={update}/>

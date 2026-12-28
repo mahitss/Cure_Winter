@@ -6,7 +6,7 @@ import { evaluateTriage } from "./triage";
 import { visitCountdown } from "./visit";
 
 // Only explicitly selected fields belong in the clipboard text.
-export function familyUpdate(state: FrostShieldState, now: number, lang: Language) {
+export function familyUpdate(state: FrostShieldState, now: number, lang: Language, unit = state.profile.tempUnitPreference) {
   const t = dictionary[lang];
   const { profile } = state;
   const logs = [...state.logs].sort((a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp));
@@ -21,7 +21,7 @@ export function familyUpdate(state: FrostShieldState, now: number, lang: Languag
     "FrostShield · " + (state.seeded ? t.sample : t.family),
     t.alertHistory + ": " + t[level],
     t.latest + ": " + (check
-      ? reading(check.entry, profile.tempUnitPreference) + " · " + check.text
+      ? reading(check.entry, unit) + " · " + check.text
       : t.missing),
   ];
   if (symptoms.length) lines.push(t.symptoms + " (" + t.last + "): " + symptoms.map(tag => t[tag]).join(", "));

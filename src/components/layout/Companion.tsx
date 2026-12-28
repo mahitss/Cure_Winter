@@ -1,5 +1,6 @@
 "use client";
 
+import { DisplayUnit, UnitSwitch } from "./DisplayUnit";
 import TextScale from "./TextScale";
 
 import { useLanguage, LanguageSwitch } from "./Language";
@@ -195,7 +196,7 @@ export default function Companion({ brand }: { brand: ReactNode }) {
     weekday: "long", month: "long", day: "numeric", year: "numeric",
   });
 
-  return <>
+  return <DisplayUnit fallback={state?.profile.tempUnitPreference}>
     <div className="masthead">
     <header>
       <div className="wrap toolbar">
@@ -206,6 +207,7 @@ export default function Companion({ brand }: { brand: ReactNode }) {
           <button onClick={() => confirm("Clear Data")}><Trash2/>{t.clear}</button>
           <LanguageSwitch/>
           <TextScale/>
+          <UnitSwitch/>
         </div>}
       </div>
       {pending && <div className="wrap confirm" role="alert">
@@ -273,7 +275,7 @@ export default function Companion({ brand }: { brand: ReactNode }) {
             summary: () => go("Clinic Summary"),
           } : undefined} />}
         {view === "Symptom & Fever Log" && <>
-          <Alert result={alert}/><Log state={state} update={update} logs={logs}/>
+          <Alert result={alert} bag/><Log state={state} update={update} logs={logs}/>
         </>}
         {view === "Winter Safety Checklist" && <Checklist state={state} update={update}/>}
         {summary && <Summary now={now} logs={logs} state={state} recent={recent} alert={alert} date={date} update={update}/>}
@@ -281,5 +283,5 @@ export default function Companion({ brand }: { brand: ReactNode }) {
       </>}
       </div>)}
     </main>
-  </>;
+  </DisplayUnit>;
 }

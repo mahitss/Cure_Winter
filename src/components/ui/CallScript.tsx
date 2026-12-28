@@ -1,3 +1,4 @@
+import { useUnit } from "../layout/DisplayUnit";
 import { useState } from "react";
 import { callScript, type CheckAnswers } from "../../lib/callScript";
 import type { FrostShieldState } from "../../lib/schemas";
@@ -6,8 +7,9 @@ import { useLanguage } from "../layout/Language";
 export default function CallScript({ state, now, check }: {
   state: FrostShieldState; now: number; check?: CheckAnswers;
 }) {
+  const displayUnit = useUnit();
   const { lang, t } = useLanguage();
-  const text = callScript(state, now, lang, check);
+  const text = callScript(state, now, lang, check, displayUnit);
   const [result, setResult] = useState<{ text: string; copied: boolean }>();
   const current = result?.text === text ? result : undefined;
   async function copy() {

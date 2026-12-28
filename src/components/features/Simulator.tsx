@@ -1,3 +1,5 @@
+import { useUnit } from "../layout/DisplayUnit";
+import { convertTemperature } from "../../lib/units";
 import { useState } from "react";
 import { SlidersHorizontal } from "lucide-react";
 import type { SymptomTag } from "../../lib/schemas";
@@ -8,9 +10,12 @@ import Alert from "../ui/Alert";
 const options = ["chills", "cough", "shortness_of_breath"] as const;
 
 export default function Simulator() {
+  const displayUnit = useUnit();
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const [temperature, setTemperature] = useState(98.6);
+  const value = convertTemperature(temperature, "F", displayUnit);
+  const label = value.toFixed(1) + "°" + displayUnit;
   const [symptoms, setSymptoms] = useState<SymptomTag[]>([]);
   const [pattern, setPattern] = useState(false);
   const { verdict, insights } = simulateAlert(temperature, symptoms, pattern);
@@ -19,10 +24,10 @@ export default function Simulator() {
       onClick={() => setOpen(!open)}><SlidersHorizontal/>{t.simulate}</button>
     <section className="panel simulator" id="simulator" hidden={!open} aria-label={t.simulate}>
       <strong>{t.simulation}</strong>
-      <label>{t.hypothetical} · {temperature.toFixed(1)}°F
-        <input type="range" min="97" max="103.5" step="0.1" value={temperature}
-          aria-label={t.hypothetical} aria-valuetext={temperature.toFixed(1) + "°F"}
-          onChange={event => setTemperature(event.target.valueAsNumber)}/>
+      <label>{t.hypothetical} · {label}
+        <input type="range" min={displayUnit === "F" ? 97 : 36.1} max={displayUnit === "F" ? 103.5 : 39.7} step="0.1" value={value}
+          aria-label={t.hypothetical} aria-valuetext={label}
+          onChange={event => setTemperature(convertTemperature(event.target.valueAsNumber, displayUnit, "F"))}/>
       </label>
       <div className="chips">
         {options.map(tag => <label key={tag}>

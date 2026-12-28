@@ -1,3 +1,4 @@
+import { useUnit } from "../layout/DisplayUnit";
 import { familyUpdate } from "../../lib/familyUpdate";
 import NurseCard from "./NurseCard";
 import { useLanguage } from "../layout/Language";
@@ -9,7 +10,7 @@ import { label, reading } from "./care";
 
 type Props = { state: FrostShieldState; recent: LogEntry[]; alert: TriageResult };
 
-export function clinicNote({ state, recent, alert }: Props) {
+export function clinicNote({ state, recent, alert }: Props, unit = state.profile.tempUnitPreference) {
   const latest = state.logs.filter(entry => entry.temperature !== undefined)
     .sort((a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp))[0];
   const symptoms = Array.from(new Set(recent.flatMap(entry => entry.symptoms)), label);
@@ -18,7 +19,7 @@ export function clinicNote({ state, recent, alert }: Props) {
     "Cycle day: " + (state.profile.cycleDay ?? "Not recorded"),
     "24-hour alert: " + label(alert.level) + " — " + alert.headline,
     "Latest temperature: " + (latest
-      ? reading(latest, state.profile.tempUnitPreference) + " at " + latest.timestamp
+      ? reading(latest, unit) + " at " + latest.timestamp
       : "Not recorded"),
     "Reported symptoms (24h): " + (symptoms.join(", ") || "None recorded"),
     alert.disclaimer,
@@ -26,9 +27,10 @@ export function clinicNote({ state, recent, alert }: Props) {
 }
 
 export default function Handoff(props: Props & { now: number }) {
-  const [result, setResult] = useState<{ text: string; copied: boolean; revision: string; lang: string }>();
+  const [result, setResult] = useState<{ text: string; copied: boolean; unit: string; revision: string; lang: string }>();
+  const displayUnit = useUnit();
   const { t, lang } = useLanguage();
-  const current = result?.revision === props.state.updatedAt && result.lang === lang ? result : undefined;
+  const current = result?.unit === displayUnit && result.revision === props.state.updatedAt && result.lang === lang ? result : undefined;
   const phone = props.state.profile.oncologyTeamPhone?.replace(/[\s().-]/g, "");
   useEffect(() => {
     if (!result?.copied) return;
@@ -38,7 +40,7 @@ export default function Handoff(props: Props & { now: number }) {
 
   async function copy(text: string) {
     setResult(undefined);
-    const snapshot = { text, revision: props.state.updatedAt, lang };
+    const snapshot = { text, unit: displayUnit, revision: props.state.updatedAt, lang };
     try {
       await navigator.clipboard.writeText(text);
       setResult({ ...snapshot, copied: true });
@@ -47,9 +49,9 @@ export default function Handoff(props: Props & { now: number }) {
     }
   }
   return <div className="handoff">
-    <button className="outline" onClick={() => copy(clinicNote(props))}><Copy/>{t.copy}</button>
+    <button className="outline" onClick={() => copy(clinicNote(props, displayUnit))}><Copy/>{t.copy}</button>
     <button className="outline" title={t.familyHint}
-      onClick={() => copy(familyUpdate(props.state, Date.now(), lang))}>
+      onClick={() => copy(familyUpdate(props.state, Date.now(), lang, displayUnit))}>
       <MessageSquare/>{t.copyFamily}
     </button>
     <NurseCard {...props}/>

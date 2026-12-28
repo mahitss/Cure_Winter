@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ranges, summaryLogs, type SummaryRange } from "../../lib/checkIn";
 import { checklistLabel } from "../../lib/i18n";
 import { useLanguage } from "../layout/Language";
+import WalletCard from "./WalletCard";
 import ShareLink from "./ShareLink";
 import type { FrostShieldState, LogEntry } from "../../lib/schemas";
 import type { TriageResult } from "../../lib/triage";
@@ -50,6 +51,7 @@ export default function Summary({ logs, now, state, recent, alert, date, update 
     <h3>{t.pendingItems}</h3>
     {pending.length ? <ul>{pending.map(item => <li key={item.id}>{checklistLabel(item, t)}</li>)}</ul> : <p>{t.nonePending}</p>}
     <Questions questions={state.questions} update={update}/>
+    {update && <WalletCard state={state}/>}
     {update && <ShareLink key={state.updatedAt} state={state}/>}
   </article>;
 }

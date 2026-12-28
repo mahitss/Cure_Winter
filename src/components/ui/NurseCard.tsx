@@ -3,6 +3,7 @@ import { IdCard, X } from "lucide-react";
 import type { FrostShieldState, LogEntry } from "../../lib/schemas";
 import type { TriageResult } from "../../lib/triage";
 import { useLanguage } from "../layout/Language";
+import WalletCard from "../features/WalletCard";
 import Alert from "./Alert";
 import { reading } from "./care";
 
@@ -27,7 +28,8 @@ export default function NurseCard({ state, recent, alert }: {
     <dialog ref={dialog} className="nurse" aria-label={t.nurseTitle} onClose={() => setOpen(false)}
       onKeyDown={event => {
         if (event.key !== "Tab") return;
-        const controls = event.currentTarget.querySelectorAll<HTMLElement>("button, a[href]");
+        const controls = Array.from(event.currentTarget.querySelectorAll<HTMLElement>("button, a[href], summary, input"))
+          .filter(el => el.getClientRects().length && !el.matches(":disabled"));
         const first = controls[0], last = controls[controls.length - 1];
         if (document.activeElement === (event.shiftKey ? first : last)) {
           event.preventDefault();
@@ -41,6 +43,7 @@ export default function NurseCard({ state, recent, alert }: {
       {open && <div className="nurseBody">
         {state.seeded && <strong>{t.sample}</strong>}
         <Alert result={alert}/>
+        <WalletCard state={state}/>
         <dl>
           <dt>{t.cycle}</dt><dd>{profile.cycleDay ?? t.unset}</dd>
           <dt>{t.latest}</dt><dd>{latest ? <>

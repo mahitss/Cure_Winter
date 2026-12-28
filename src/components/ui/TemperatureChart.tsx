@@ -1,3 +1,4 @@
+import { trendDelta } from "../../lib/quickCheck";
 import { useLanguage } from "../layout/Language";
 import { useState } from "react";
 import { ChartLine } from "lucide-react";
@@ -9,18 +10,10 @@ import { time } from "./care";
 
 type ChartProps = { logs: LogEntry[]; unit: TemperatureUnit; scope?: string };
 
-function Plot({ logs, unit, scope }: ChartProps) {
+function Plot({ points, unit, scope }: Omit<ChartProps, "logs"> & { points: { id: string; level: string; time: number; label: string; value: number }[] }) {
   const { t, lang } = useLanguage();
   const [hovered, setHovered] = useState<string>();
   const [focused, setFocused] = useState<string>();
-  const convert = unit === "F" ? toFahrenheit : toCelsius;
-  const points = logs.flatMap(log => log.temperature === undefined ? [] : [{
-    id: log.id,
-    level: t[evaluateTriage([log], 24, Date.parse(log.timestamp)).level],
-    time: Date.parse(log.timestamp),
-    label: time(log.timestamp),
-    value: convert(log.temperature, log.unit),
-  }]).sort((a, b) => a.time - b.time);
   const first = points[0];
   const last = points[points.length - 1];
   if (!first) return <p className="empty">{scope ? t.scopeNoTemp : t.emptyChart}</p>;
@@ -71,6 +64,9 @@ function Plot({ logs, unit, scope }: ChartProps) {
         <text x="100%" textAnchor="end" y="149">{last.label}</text>
       </g>
       <svg x="48" width="calc(100% - 56px)" height="132" overflow="visible">
+        <rect data-zone="urgent" width="100%" height={y(urgent)} fill="#dc2626" fillOpacity=".07"/>
+        <rect data-zone="watch" width="100%" y={y(urgent)} height={y(watch)-y(urgent)} fill="#f59e0b" fillOpacity=".11"/>
+        <rect data-zone="normal" width="100%" y={y(watch)} height={132-y(watch)} fill="#0d9488" fillOpacity=".06"/>
         <line x2="100%" y1={y(watch)} y2={y(watch)} stroke="#a76300" strokeDasharray="5 4"/>
         <line x2="100%" y1={y(urgent)} y2={y(urgent)} stroke="#bb394b" strokeDasharray="5 4"/>
         <svg width="100%" height="132" viewBox="0 0 100 132" preserveAspectRatio="none">
@@ -92,6 +88,15 @@ function Plot({ logs, unit, scope }: ChartProps) {
 
 export default function TemperatureChart({ logs, unit, scope }: ChartProps) {
   const { t, lang } = useLanguage();
+  const convert = unit === "F" ? toFahrenheit : toCelsius;
+  const points = logs.flatMap(log => log.temperature === undefined ? [] : [{
+    id: log.id,
+    level: t[evaluateTriage([log], 24, Date.parse(log.timestamp)).level],
+    time: Date.parse(log.timestamp),
+    label: time(log.timestamp),
+    value: convert(log.temperature, log.unit),
+  }]).sort((a, b) => a.time - b.time);
+  const delta = trendDelta(points);
   const insights = patternInsights(logs);
   return <section className="trend">
     {insights.length > 0 && <div className="patterns" aria-label={t.pattern} role="group">
@@ -99,7 +104,10 @@ export default function TemperatureChart({ logs, unit, scope }: ChartProps) {
         <strong>{t.pattern} · {insight.title}</strong> {insight.detail}
       </p>)}
     </div>}
-    <div className="panelHead"><h3><ChartLine/>{t.trend}</h3><small>{scope ?? t.last}</small></div>
-    <Plot scope={scope} logs={logs} unit={unit}/>
+    <div className="panelHead"><h3><ChartLine/>{t.trend}</h3>
+      {delta !== null && <span className="trendDelta">{delta === 0 ? (lang === "hi" ? "स्थिर" : "Steady")
+        : (delta > 0 ? "+" : "") + delta.toFixed(1) + "°" + unit + (lang === "hi" ? " पिछली रीडिंग से" : " vs previous")}</span>}
+      <small>{scope ?? t.last}</small></div>
+    <Plot scope={scope} points={points} unit={unit}/>
   </section>;
 }

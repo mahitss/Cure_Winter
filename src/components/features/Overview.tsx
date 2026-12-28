@@ -6,6 +6,7 @@ import Weather from "./Weather";
 import { ArrowRight, CalendarDays, ClipboardCheck, NotebookText, Thermometer, UserRound } from "lucide-react";
 import type { LogEntry } from "../../lib/schemas";
 import type { TriageResult } from "../../lib/triage";
+import TriageWizard from "./TriageWizard";
 import Alert from "../ui/Alert";
 import Records from "../ui/Records";
 import { reading, type Care } from "../ui/care";
@@ -43,7 +44,7 @@ export default function Overview({ state, update, logs, recent, alert, openLog, 
   return <>
     {state.seeded && <DemoStrip state={state} update={update}/>}
     {guide && <QuickStart actions={guide} openLog={openLog}/>}
-    <Alert result={alert}>
+    <Alert result={alert} action={<TriageWizard state={state} recent={recent} now={now}/>}>
       <Handoff state={state} recent={recent} alert={alert}/>
     </Alert>
     {visit && <div className="panel visit">

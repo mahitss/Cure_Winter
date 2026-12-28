@@ -1,11 +1,11 @@
-# FrostShield · v2.1.0 Devpost demo kit
+# FrostShield · v2.2.0 Devpost demo kit
 
 **CodeTheCure Winter Hackathon · Track A · Patient Experience & Support**
-[Open FrostShield](https://frostshield-delta.vercel.app/) · [Source](https://github.com/mahitss/Cure_Winter) · [Release](https://github.com/mahitss/Cure_Winter/releases/tag/v2.1.0) · [Submission sheet](DEVPOST_SUBMISSION.md)
+[Open FrostShield](https://frostshield-delta.vercel.app/) · [Source](https://github.com/mahitss/Cure_Winter) · [Release](https://github.com/mahitss/Cure_Winter/releases/tag/v2.2.0) · [Submission sheet](DEVPOST_SUBMISSION.md)
 
 ## Devpost abstract
 
-When a family changes shifts during cancer treatment, the next caregiver needs to know what changed, when someone last checked, and what to tell the oncology team. FrostShield brings those answers together on one phone. A 24-hour strip shows when readings were logged and where the record has gaps. A guide explains the chart’s temperature bands, and a bilingual call script puts the latest facts into words. A guided check helps families prepare for a call without adding hypothetical answers to the log. They can also download a wallet card, share a handoff or print a clinic summary. English and Hindi controls and larger text make the record easier to read under pressure. After the first online setup, core tracking works offline. Records stay in the browser until someone chooses to share them. FrostShield provides informational prompts and has no clinical validation. Contact the oncology team for clinical advice.
+When a family changes shifts during cancer treatment, the next caregiver needs to know what changed, when someone last checked, and what to tell the oncology team. FrostShield brings those answers together on one phone. Families can switch display units, keep an ER bag ready and print a blank log before the phone battery runs out. A 24-hour strip shows when readings were logged and where the record has gaps. A guide explains the chart’s temperature bands, and a bilingual call script puts the latest facts into words. A guided check helps families prepare for a call without adding hypothetical answers to the log. They can also download a wallet card, share a handoff or print a clinic summary. English and Hindi controls and larger text make the record easier to read under pressure. After the first online setup, core tracking works offline. Records stay in the browser until someone chooses to share them. FrostShield provides informational prompts and has no clinical validation. Contact the oncology team for clinical advice.
 
 ## Before recording
 
@@ -17,21 +17,23 @@ When a family changes shifts during cancer treatment, the next caregiver needs t
 
 - For the Nurse Card insert, block clipboard access in the isolated profile before tapping **Copy Call Script**. Expand the read-only text box by its resize handle so the disclaimer fits. If copying succeeds instead, paste into a blank private editor. Never place a call or send a message while recording.
 
+- Start on °F. Use the header toggle for display changes. Leave the Care Profile entry preference alone. For the mobile checklist take, tick the contact, medication list and mask items. Prepare a one-page preview from **Clinic Summary → Print Blank Log Sheet** with °C selected.
+
 ## Shot list · 2 minutes 45 seconds
 
 | Time | Picture and action | Voiceover |
 | --- | --- | --- |
-| 0:00–0:11 | Open on the Demo Data badge and Cycle Day 8. | “It’s two in the morning. You’re taking over care for someone in cancer treatment. What changed, and what would you say on the phone?” |
-| 0:11–0:28 | Phone insert. Scroll to **24-hour shift**. Point to the four counts, then the dashed gap. | “Three readings were logged in the past day. I can see how they fall across morning, afternoon, evening and night. The dashed stretch marks more than eight hours without a recorded temperature.” |
-| 0:28–0:42 | Focus the last two chart points. Hold on the Watch band and **+0.8°F vs previous**. | “The temperature rose from 98.9 to 99.7 degrees Fahrenheit. The chart puts that change in context. The latest reading falls in the amber Watch band.” |
-| 0:42–0:58 | Open **Why these thresholds?**. Hold on Urgent, then the lower bands and CDC link. Press Escape. | “The guide explains why the app flags 100.4 degrees Fahrenheit during chemotherapy. It also explains why symptoms matter even at lower temperatures. Watch is an early prompt in FrostShield.” |
-| 0:58–1:15 | Tap **Not sure? Run quick check**. Select **≥100.4°F**, **Chills**, **Continue**, **Unsure**. Show the action card, then close it. | “Suppose the next check is higher. I select the range, chills and what I know about chemotherapy timing. The urgent prompt appears immediately. These answers stay separate from the saved reading.” |
-| 1:15–1:37 | Return to Watch. Select **Show Nurse Card** and **Copy Call Script**. Use the prepared clipboard fallback take. Highlight the time, change and closing question. | “Back on the saved record, here’s what I can say. It’s day eight of this treatment cycle. The last temperature was 99.7, up eight tenths. We recorded fatigue and cold sensitivity. What should we do next? If copying is blocked, I can still read the script aloud.” |
-| 1:37–1:50 | Show Hindi and A+ on mobile. Cut to the log, point to voice input, choose a starter and **Rested**. Leave without saving. | “Another caregiver can switch to Hindi and larger text. We can type, speak where supported, or choose a starter and review it before saving.” |
-| 1:50–2:07 | Expand **Emergency wallet card** in Clinic Summary. Enable only the fictional QR. Download the 1080 × 680 PNG and cut to the scanned handoff. | “I can download a wallet card. The phone and QR are optional. Scanning this demo code opens a read-only shift summary. Anyone with the QR can read the encrypted snapshot, so share it carefully.” |
-| 2:07–2:19 | Show the prepared offline checklist take. Mark one winter task complete. | “After the first online setup, we can still record checks and track winter preparations when the connection drops.” |
-| 2:19–2:34 | Open Clinic Summary. Select **72 Hours**. Show a saved question and print preview. | “For the next appointment, we can print three days of readings alongside our questions. Changing the print range leaves the current alert’s 24-hour window alone.” |
-| 2:34–2:45 | Hold on the live URL and disclaimer. Leave three seconds of silence. | “FrostShield helps families prepare for a conversation. It cannot diagnose illness. Contact your oncology team for clinical advice.” |
+| 0:00–0:11 | Open on Demo Data, Cycle Day 8 and the elapsed badge. | “It’s two in the morning. You’re taking over care for a relative during cancer treatment. What changed since the last check?” |
+| 0:11–0:28 | Frame the Watch alert and chart together. Switch **°F** to **°C**. Pause on 37.6°C and +0.4°C. | “The last reading was 99.7 degrees Fahrenheit. Our thermometer uses Celsius, so I’ll switch the display. Now I see 37.6, up four tenths from the previous check. The saved readings stay intact.” |
+| 0:28–0:40 | Scroll to the shift strip. Point to the four counts and the dashed interval. | “The shift strip shows when the family took readings. This dashed section means more than eight hours passed without a recorded temperature.” |
+| 0:40–0:52 | Open **Why these thresholds?**. Show the three bands, then press Escape. | “The guide explains the temperature bands and why symptoms matter even at a lower reading. The family’s care plan comes first.” |
+| 0:52–1:09 | Run a quick check. Choose **≥38.0°C**, **Chills**, **Continue**, then **Unsure**. Hold on the action card. | “Suppose we see a higher reading. The urgent prompt appears immediately. I select chills and say I’m unsure about chemotherapy timing. The card keeps these answers separate from the saved record.” |
+| 1:09–1:26 | Close the check. Open **Show Nurse Card** and **Copy Call Script**. Use the prepared fallback take in Celsius. | “If I’m struggling to find the words, the call script gives me the cycle day, latest temperature, time and recent symptoms. I can read it aloud even when copying is blocked.” |
+| 1:26–1:42 | Mobile insert. Open **Winter Safety Checklist → ER Go-Bag**. Tick three items. Show the separate daily and bag counts. | “We can pack ahead of time. Here’s the team contact, medication list and sanitizer. The bag stays checked when daily tasks reset. Getting help always comes first.” |
+| 1:42–1:55 | Cut to Hindi with A+. Show the log, voice control, a starter and **Rested**. Leave the draft unsaved. | “My family can switch to Hindi and larger text. We can type or speak where supported, then review the draft before saving.” |
+| 1:55–2:10 | Show the cached checklist take. Cut to Clinic Summary and a demo wallet card with its optional QR. | “Once cached, the app works through a connection loss. For a shift change, this optional QR opens a read-only snapshot. Anyone who sees the code can read it.” |
+| 2:10–2:34 | In Clinic Summary show the 72-hour history, then choose **Print Blank Log Sheet**. Hold on the A4 preview. Trace a row from date to notes. | “What if the phone runs out of power? Before we leave home, I can print a blank sheet. The cycle day and fever threshold are at the top. There’s space for twelve checks, including the unit, symptoms and what we did. The family can bring that page to the clinic.” |
+| 2:34–2:45 | Hold the brand, URL and disclaimer. Leave three seconds of silence. | “FrostShield helps families prepare for a conversation. It cannot diagnose illness. Contact your oncology team for clinical advice.” |
 
 **Total · 165 seconds.** The delta compares consecutive readings. Do not narrate it as degrees per hour. Chemo timing provides context for the call and does not change the alert rules.
 
@@ -53,8 +55,13 @@ Use the original PNGs. Suggested captions double as alt text.
 | [10 · Shift strip](screenshots/10-shift-strip-mobile.png) | The mobile Overview shows three readings, four time-of-day counts and a dashed gap longer than eight hours. |
 | [11 · Call script](screenshots/11-call-script-desktop.png) | With clipboard access blocked, the Nurse Card displays the complete selectable phone script for the sample record. |
 | [12 · Threshold guide](screenshots/12-threshold-guide-desktop.png) | The reference dialog explains three temperature bands, symptom context and the limits of the app. |
+| [13 · Celsius Overview](screenshots/13-celsius-overview-desktop.png) | The Watch alert and chart show 37.6°C, up 0.4°C from the previous reading. The profile retains its Fahrenheit entry preference. |
+| [14 · ER Go-Bag](screenshots/14-er-gobag-mobile.png) | Three of six bag items are ready, tracked separately from the daily checklist. |
+| [15 · Blank log](screenshots/15-blank-log-preview.png) | One A4 page has twelve rows for handwritten observations and both temperature units at the top. |
 
 ## Judge Q&A
+
+**What happens when the battery dies?** Print the blank log in advance. Paper entries stay on paper unless a caregiver enters them manually. The display unit and bag selections are separate browser preferences outside the clinical backup.
 
 **What goes into the phone script?** It draws on saved readings, recent symptoms and recognized care-action labels. It leaves out patient names and private free text. It can include the configured oncology number. The wizard labels unsaved selections separately. Review the script before sharing it.
 
@@ -68,4 +75,4 @@ Use the original PNGs. Suggested captions double as alt text.
 
 **What does ₹0 cover?** The hackathon build uses Next.js, TypeScript, browser storage, Web Crypto, a service worker and Vercel Hobby. Optional weather uses keyless Open-Meteo with user-selected coordinates. There is no paid model, messaging gateway or hosted patient database. Free-tier limits and service terms still apply.
 
-**What did you verify?** The released commit passed [223/223 local tests](https://github.com/mahitss/Cure_Winter/releases/tag/v2.1.0) across 133 Vitest and 90 Playwright cases. Hosted CI separately checked installation, lint, types, unit tests and build. Chromium mobile emulation does not establish physical-device or clinical performance.
+**What did you verify?** The released commit passed [232/232 local tests](https://github.com/mahitss/Cure_Winter/releases/tag/v2.2.0) across 136 Vitest and 96 Playwright cases. Hosted CI separately checked installation, lint, types, unit tests and build. Chromium mobile emulation does not establish physical-device or clinical performance.

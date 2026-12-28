@@ -1,4 +1,4 @@
-# FrostShield · v2.1.0 Devpost submission sheet
+# FrostShield · v2.2.0 Devpost submission sheet
 
 CodeTheCure Winter Hackathon · Track A · Patient Experience & Support
 
@@ -22,6 +22,8 @@ We wanted the next caregiver to find the reading, its age and the symptoms repor
 
 FrostShield is a bilingual, offline-capable web app for patients and caregivers. The Overview shows the latest temperature, time since the last check, a trend chart and a plain-language explanation of any alert. Three shaded zones show where readings fall, and a chip shows the change since the previous check. A guided check asks about temperature, symptoms and chemotherapy timing. It puts the details needed for a call on one card without saving those answers. A daily checklist helps families track winter preparations.
 
+A family can switch between Fahrenheit and Celsius without rewriting the original readings. Six ER Go-Bag items stay checked across daily resets. Before a trip, caregivers can print a one-page A4 log with twelve blank rows to use if the phone battery dies.
+
 At shift change, a 24-hour timeline shows when temperatures were logged and marks gaps longer than eight hours. The same view travels with a read-only handoff. A threshold guide explains the chart’s three bands and why symptoms matter at lower readings.
 
 When it’s time to call, the Nurse Card and guided check offer a spoken script in English or Hindi. It includes the last reading, its time, the change from the previous reading and recent symptoms. It can include recognized care actions and the oncology number. The caregiver decides whether to call. If clipboard access is blocked, the script stays selectable on screen.
@@ -36,7 +38,7 @@ FrostShield is informational and has no clinical validation. It cannot diagnose 
 
 ## How we built it
 
-We built the interface with Next.js, React, strict TypeScript and Tailwind CSS. Zod checks records and imported backups. A service worker caches the app so core tracking works offline after setup. The browser stores the records locally without a patient database.
+We built the interface with Next.js, React, strict TypeScript and Tailwind CSS. Zod checks records and imported backups. A service worker caches the app so core tracking works offline after setup. The browser stores the records locally without a patient database. We keep display units and bag readiness separate from clinical backups. Print styles isolate the blank log so a caregiver can print it without including the saved symptom history.
 
 Deterministic rules evaluate the last 24 hours. SVG renders the chart and handoff QR. Canvas creates the wallet PNG on the device. Web Crypto encrypts the handoff with AES-256-GCM. The browser creates CSV files, calendar reminders and printable summaries. Optional weather context uses Open-Meteo and never changes an alert. We ran the hackathon build on Vercel Hobby with no paid APIs.
 
@@ -52,7 +54,7 @@ QR reliability was another challenge. Early desktop screenshots decoded inconsis
 
 We made one record useful in three different conversations. A family member gets a short update, the next caregiver gets a snapshot and a nurse can read the key details directly from the phone.
 
-FrostShield v2.1.0 passed 223/223 local tests (133 Vitest and 90 Playwright). In live Chromium checks, we read back the copied scripts in English and Hindi and confirmed that the synthetic name and private note were absent. Overview and the shared snapshot showed matching shift counts. Both text sizes fit a 390-pixel viewport without horizontal scrolling.
+FrostShield v2.2.0 passed 232/232 local tests (136 Vitest and 96 Playwright). We checked desktop and mobile in English and Hindi, at both text sizes and in both temperature units. All 16 combinations fit without horizontal scrolling. The bag selections survived a reload, the saved readings stayed unchanged and all four sample PDFs fit one A4 page.
 
 ## What we learned
 
@@ -76,28 +78,28 @@ Next.js, React, TypeScript, Tailwind CSS, Zod, Web Crypto API, Web Speech API, S
 | --- | --- |
 | Live app | https://frostshield-delta.vercel.app/ |
 | GitHub repository | https://github.com/mahitss/Cure_Winter |
-| v2.1.0 release | https://github.com/mahitss/Cure_Winter/releases/tag/v2.1.0 |
-| Screenshot gallery | https://github.com/mahitss/Cure_Winter/tree/docs/m002-6-v2-1-submission-pack/docs/screenshots |
+| v2.2.0 release | https://github.com/mahitss/Cure_Winter/releases/tag/v2.2.0 |
+| Screenshot gallery | https://github.com/mahitss/Cure_Winter/tree/docs/m003-3-v2-2-submission-pack/docs/screenshots |
 
 ## Submitter only · Final five-minute checklist
 
 ### Release evidence
 
-- Frozen source [9127968](https://github.com/mahitss/Cure_Winter/commit/9127968ad6c0e1bb826939e900c725b084698188) · [v2.1.0 release and 223/223 local test results](https://github.com/mahitss/Cure_Winter/releases/tag/v2.1.0).
-- Hosted CI [#52250512660](https://github.com/mahitss/Cure_Winter/actions/runs/52250512660) · quality succeeded on main. Playwright ran separately.
-- Vercel production deployment **dpl_6Jc6B1HyZnhPfVWUDejHA8UJmPKB** · READY · [live app](https://frostshield-delta.vercel.app/).
-- The twelve-image gallery and updated script live on the submission branch. The frozen release includes the original six images.
+- Frozen source [70c2945](https://github.com/mahitss/Cure_Winter/commit/70c29450af39fa515b8dfb7f315fd13d4dd856dc) · [v2.2.0 release and 232/232 local test results](https://github.com/mahitss/Cure_Winter/releases/tag/v2.2.0).
+- Hosted CI [#52255420021](https://github.com/mahitss/Cure_Winter/actions/runs/52255420021) · quality succeeded on main. Playwright ran separately.
+- Vercel production deployment **dpl_2dLLCShyshXpnujdzoiLpUHBcj1s** · READY · [live app](https://frostshield-delta.vercel.app/).
+- The 15-image gallery and updated script live on the submission branch. The frozen release includes the first twelve images.
 
 ### Prepare before starting the timer
 
-- [ ] Record the [2:45 walkthrough](https://github.com/mahitss/Cure_Winter/blob/docs/m002-6-v2-1-submission-pack/docs/DEMO_SCRIPT.md) using only fictional demo data. Hide notifications and personal tabs. Upload the video, wait for processing and copy a judge-accessible playback link.
-- [ ] Download the [twelve original PNGs](https://github.com/mahitss/Cure_Winter/tree/docs/m002-6-v2-1-submission-pack/docs/screenshots) in numerical order. Have the Devpost draft, team details and required fields ready.
+- [ ] Record the [2:45 walkthrough](https://github.com/mahitss/Cure_Winter/blob/docs/m003-3-v2-2-submission-pack/docs/DEMO_SCRIPT.md) using only fictional demo data. Hide notifications and personal tabs. Upload the video, wait for processing and copy a judge-accessible playback link.
+- [ ] Download the [15 original PNGs](https://github.com/mahitss/Cure_Winter/tree/docs/m003-3-v2-2-submission-pack/docs/screenshots) in numerical order. Have the Devpost draft, team details and required fields ready.
 - [ ] On the Realme C51, use a clean browser profile and wait for the offline-ready indicator. On another screen, open the demo wallet card QR (image 09). Leave extra time for device permissions or upload delays.
 
 ### Final pass · 5:00
 
-- [ ] **0:00–1:30 · Realme C51.** Disconnect Wi-Fi and mobile data. Close and reopen the cached site, confirm Overview loads and try a checklist item. Reconnect. Scan the fictional QR, verify the read-only demo, then return to the log. Check the shift counts, close the threshold guide and review the sample call script. Test Speak entry with a fictional phrase and inspect the draft without saving. If speech is unavailable, verify typed input and describe the limitation honestly.
-- [ ] **1:30–2:30 · Gallery.** Lead with 10 (shift), 11 (call script) and 12 (thresholds). Add 01–09 as space allows. Confirm the mobile images are upright, the QR is demo-only and no personal information appears.
+- [ ] **0:00–1:30 · Realme C51.** Disconnect Wi-Fi and mobile data. Close and reopen the cached site, confirm Overview loads and try a checklist item. Reconnect. Scan the fictional QR, verify the read-only demo, then return to the log. Switch units, reload to check the bag selections and open the blank log print preview. Test Speak entry with a fictional phrase and inspect the draft without saving. If speech is unavailable, verify typed input and describe the limitation honestly.
+- [ ] **1:30–2:30 · Gallery.** Lead with 13 (Celsius), 14 (ER bag) and 15 (paper log). Add 01–12 as space allows. Confirm the mobile images are upright, the QR is demo-only and no personal information appears.
 - [ ] **2:30–3:30 · Video and links.** Paste the video link. Test playback and all four Try It Out URLs in a signed-out window. Confirm the video runs 2:45 and audio is clear.
 - [ ] **3:30–4:30 · Preview.** Check Track A, team attribution, required fields, Built With tags, the safety statement and the gallery order. Remove any internal checklist text from the public story.
 - [ ] **4:30–5:00 · Submit.** Click Submit, confirm the entry shows as submitted and save the confirmation and public project URL. Check the organizer's deadline in Devpost before relying on the countdown.
